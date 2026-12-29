@@ -55,14 +55,29 @@ public final class DefaultCoreModelOptimizer implements IModelOptimizer<FeatureM
 			LOGGER.warn("The model is not optimized, because it has features with a cardinality");
 			return;
 		}
+		// Without the features that are never selected, fewer constraints are needed
+		if (strategy != STRATEGY.CONSTRAINT) {
+			final ConfigurationSolver solver = new ConfigurationSolver(model);
+			if (!hasConfiguration(solver)) {
+				return;
+			}
+			new FeatureOptimizer(model, solver).optimize();
+		}
 		if (strategy != STRATEGY.UNIT_OF_VARIABILITY) {
 			final ConfigurationSolver solver = new ConfigurationSolver(model);
-			if (solver.findConfiguration(List.of(), List.of()) != Tristate.TRUE) {
-				LOGGER.warn("The model is not optimized, because no valid configuration was found");
+			if (!hasConfiguration(solver)) {
 				return;
 			}
 			new ConstraintOptimizer(model, solver).optimize();
 		}
+	}
+
+	private static boolean hasConfiguration(final ConfigurationSolver solver) {
+		if (solver.findConfiguration(List.of(), List.of()) == Tristate.TRUE) {
+			return true;
+		}
+		LOGGER.warn("The model is not optimized, because no valid configuration was found");
+		return false;
 	}
 
 	private static boolean hasFeatureCardinality(final Feature feature) {

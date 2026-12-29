@@ -17,10 +17,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Deque;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.logicng.backbones.Backbone;
+import org.logicng.backbones.BackboneType;
 import org.logicng.datastructures.Assignment;
 import org.logicng.datastructures.Tristate;
 import org.logicng.formulas.CType;
@@ -31,6 +38,7 @@ import org.logicng.formulas.Variable;
 import org.logicng.handlers.SATHandler;
 import org.logicng.solvers.MiniSat;
 import org.logicng.solvers.SATSolver;
+import org.logicng.solvers.functions.BackboneFunction;
 import org.logicng.solvers.sat.MiniSatConfig;
 
 import at.jku.cps.travart.core.helpers.TraVarTUtils;
@@ -57,6 +65,8 @@ import de.vill.model.constraint.ParenthesisConstraint;
  */
 class ConfigurationSolver {
 
+	private static final Logger LOGGER = LogManager.getLogger();
+
 	/** The solver gives up a question after so many conflicts. */
 	private static final int MAX_CONFLICTS = 20_000;
 
@@ -72,6 +82,7 @@ class ConfigurationSolver {
 	/** Here, every own constraint has a switch. */
 	private final SATSolver switchable = newSolver();
 	private final Map<String, Feature> features = new LinkedHashMap<>();
+	private final Map<Feature, Variable> variables = new IdentityHashMap<>();
 	/** The own constraints that are still in the model. */
 	private final List<OwnConstraint> ownConstraints = new ArrayList<>();
 	private final Deque<Assignment> lastConfigurations = new ArrayDeque<>();
@@ -139,9 +150,24 @@ class ConfigurationSolver {
 		return complete.sat(new ConflictLimit(), assumptions);
 	}
 
+	/** Returns the names of the features that are in no valid configuration. */
+	Set<String> findUnselectableFeatures() {
+		final Backbone backbone = complete.execute(BackboneFunction.builder().type(BackboneType.ONLY_NEGATIVE)
+				.variables(variables(features.values())).handler(new ConflictLimit()).build());
+		if (backbone == null) {
+			LOGGER.warn("The solver gave up, so no feature is removed");
+			return Set.of();
+		}
+		return features.values().stream().filter(feature -> backbone.getNegativeBackbone().contains(variable(feature)))
+				.map(Feature::getFeatureName).collect(Collectors.toSet());
+	}
+
 	/** Returns the last configuration that was found. */
 	Assignment getConfiguration() {
-		return complete.model();
+		final Assignment configuration = complete.model();
+		// Without it, every question searches a list
+		configuration.convertToFastEvaluable();
+		return configuration;
 	}
 
 	boolean isSelected(final Assignment configuration, final Feature feature) {
@@ -288,10 +314,10 @@ class ConfigurationSolver {
 	}
 
 	private Variable variable(final Feature feature) {
-		return f.variable("feature " + feature.getFeatureName());
+		return variables.computeIfAbsent(feature, key -> f.variable("feature " + key.getFeatureName()));
 	}
 
-	private List<Variable> variables(final List<Feature> members) {
+	private List<Variable> variables(final Collection<Feature> members) {
 		return members.stream().map(this::variable).toList();
 	}
 

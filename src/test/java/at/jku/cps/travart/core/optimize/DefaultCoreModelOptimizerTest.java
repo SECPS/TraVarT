@@ -24,6 +24,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import at.jku.cps.travart.core.common.IModelOptimizer.STRATEGY;
@@ -76,6 +77,88 @@ class DefaultCoreModelOptimizerTest {
 		final FeatureModel model = parse(before);
 		DefaultCoreModelOptimizer.getInstance().optimize(model, STRATEGY.CONSTRAINT);
 		assertEquals(parse(after).toString(), model.toString());
+	}
+
+	@ParameterizedTest
+	@CsvSource(delimiter = '|', value = {
+			"optional A B; !B | optional A;",
+			"alternative A B; !B | mandatory A;",
+			"or A B C; !C | or A B;",
+			"[1..2] A B C; !C | [1..2] A B;",
+			"[2..3] A B C; !C | mandatory A B;",
+			"[0..2] A B C; !C | optional A B;",
+			"[0..1] A B C; !C | [0..1] A B;",
+			"optional A mandatory B; !A | mandatory B;",
+			"optional A B C; !C, A => B or C | optional A B; A => B",
+			"optional A B C; !C, A & B => C | optional A B; !(A & B)",
+			"optional A B C; !C, C => A, C <=> B & !A | optional A B; !(B & !A)",
+			"optional A B C; !C, !(A & !C) or B | optional A B; !A or B",
+			"optional A B; A => B, A => B | optional A B; A => B, A => B"})
+	void featuresThatAreNeverSelected(final String before, final String after) throws Exception {
+		final FeatureModel model = parse(before);
+		DefaultCoreModelOptimizer.getInstance().optimize(model, STRATEGY.UNIT_OF_VARIABILITY);
+		assertEquals(parse(after).toString(), model.toString());
+		assertEquals(parse(after).getFeatureMap().keySet(), model.getFeatureMap().keySet());
+	}
+
+	/** The features below it are removed too. After that, fewer constraints are needed. */
+	@Test
+	void fullOptimizesFeaturesAndConstraints() throws Exception {
+		final FeatureModel model = read("""
+				features
+					Root
+						optional
+							A
+								or
+									B
+									C
+							D
+							E
+				constraints
+					!A
+					D | E | B
+					C => D
+				""");
+		DefaultCoreModelOptimizer.getInstance().optimize(model);
+		assertEquals(parse("or D E").toString(), model.toString());
+	}
+
+	/** These constraints cannot be written without the feature A. */
+	@ParameterizedTest
+	@ValueSource(strings = {"A == 3 => B", "A.cost > 3 | B", "sum(cost) > 3 | B", "sum(cost, A) > 3 | B"})
+	void neededFeatures(final String constraint) throws Exception {
+		final String text = """
+				features
+					Root
+						optional
+							Integer A {cost 3}
+							B
+							C {cost 4}
+				constraints
+					!A
+					%s
+				""".formatted(constraint);
+		final FeatureModel model = read(text);
+		DefaultCoreModelOptimizer.getInstance().optimize(model, STRATEGY.UNIT_OF_VARIABILITY);
+		assertEquals(read(text).toString(), model.toString());
+	}
+
+	/** The constraint of A is also needed if A is never selected. */
+	@Test
+	void constraintOfFeatureThatIsNeverSelected() throws Exception {
+		final String text = """
+				features
+					Root
+						optional
+							B
+							C
+							A {constraint B => C}
+				constraints
+					!A
+				""";
+		final FeatureModel model = read(text);
+		DefaultCoreModelOptimizer.getInstance().optimize(model, STRATEGY.UNIT_OF_VARIABILITY);
+		assertEquals(read(text).toString(), model.toString());
 	}
 
 	/** B is mandatory, but A is not. So B is not always selected, and the constraint is needed. */
@@ -150,13 +233,14 @@ class DefaultCoreModelOptimizerTest {
 		assertNull(model.getRootFeature());
 	}
 
-	@Test
-	void randomModelsKeepTheirConfigurations() throws Exception {
+	@ParameterizedTest
+	@EnumSource(STRATEGY.class)
+	void randomModelsKeepTheirConfigurations(final STRATEGY strategy) throws Exception {
 		for (int seed = 0; seed < 500; seed++) {
 			final String text = randomModel(new Random(seed));
 			final Set<Set<String>> before = configurations(read(text));
 			final FeatureModel model = read(text);
-			DefaultCoreModelOptimizer.getInstance().optimize(model);
+			DefaultCoreModelOptimizer.getInstance().optimize(model, strategy);
 			assertEquals(before, configurations(read(model.toString())), () -> text + model);
 		}
 	}
