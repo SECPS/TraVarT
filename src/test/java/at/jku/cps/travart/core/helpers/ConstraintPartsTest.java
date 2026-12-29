@@ -112,7 +112,7 @@ class ConstraintPartsTest {
 	}
 
 	@Test
-	void optimizerKeepsConstraintWithAlternatives() throws Exception {
+	void optimizerKeepsAlternatives() throws Exception {
 		final FeatureModel model = new UVLDeserializer().deserialize("""
 				features
 				    Root
@@ -124,9 +124,9 @@ class ConstraintPartsTest {
 				constraints
 				    A => B | C
 				""", UVLSerializer.UVL_FORMAT);
-		DefaultCoreModelOptimizer.getInstance().optimize(model, STRATEGY.UNIT_OF_VARIABILITY);
-		assertEquals(1, model.getOwnConstraints().size());
+		DefaultCoreModelOptimizer.getInstance().optimize(model, STRATEGY.CONSTRAINT);
+		assertEquals(List.of(), model.getOwnConstraints());
 		assertTrue(TraVarTUtils.isInGroup(TraVarTUtils.getFeature(model, "C"),
-				de.vill.model.Group.GroupType.OPTIONAL));
+				de.vill.model.Group.GroupType.OR));
 	}
 }

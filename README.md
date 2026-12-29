@@ -30,4 +30,25 @@ For clarity, we will shortly introduce the subcommands here:
 
 All subcommands also support the `--verbose` flag.
 
+## Optimizing models
+
+A transformation can add constraints that only repeat what the feature tree already says. So that the transformations stay fast, such constraints are removed in a separate step, the `DefaultCoreModelOptimizer`:
+
+```java
+DefaultCoreModelOptimizer.getInstance().optimize(model, STRATEGY.CONSTRAINT);
+```
+
+A SAT solver proves every change, so the valid configurations always stay the same. The strategy `CONSTRAINT`
+
+1. makes features mandatory that are selected in every configuration with their parent,
+2. creates groups if this makes a constraint unnecessary: `alternative`, `or`, or `[0..1]` for features that only exclude each other,
+3. removes constraints that say nothing new.
+
+The strategy `UNIT_OF_VARIABILITY` does not change the model yet, and `FULL` is the same as `CONSTRAINT`.
+
+- Comparisons and calculations, e.g., `sum(cost) < 6`, are not interpreted. Such a constraint is only removed if the same comparison appears again.
+- Constraints that are written at a feature are used, but not removed.
+- Models without a valid configuration, with imports, or with features that have a cardinality are not changed.
+- The larger the model, the longer it takes: about 2 seconds for 1,400 features and 1,000 constraints, and about 40 seconds for a Linux model with 6,500 features and 3,500 constraints.
+
 More regarding the architecture of TraVarT and related tools can be found in the publications regarding TraVarT.
