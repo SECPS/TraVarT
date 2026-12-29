@@ -1,5 +1,4 @@
 # Builds and checks TraVarT on every pull request and on every push to main.
-# The FeatureIDE library comes from lib/, which pom.xml declares as a Maven repository.
 
 name: Java CI with Maven
 
