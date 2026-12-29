@@ -168,12 +168,12 @@ public class TransformCommand implements Callable<Integer> {
 			targetPath.toFile().mkdirs();
 		}
 		if (Objects.nonNull(blacklistFile)) {
-			LOGGER.debug("Reading blacklist file: %s",
+			LOGGER.debug("Reading blacklist file: {}",
 					blacklistFile.toAbsolutePath());
 			if (Files.exists(blacklistFile)
 					&& Files.isRegularFile(blacklistFile)) {
 				blacklistedNames = Files.readAllLines(blacklistFile);
-				LOGGER.debug("Blacklisted %d files!", blacklistedNames.size());
+				LOGGER.debug("Blacklisted {} files!", blacklistedNames.size());
 			} else {
 				LOGGER.error(
 						"Path to blacklist file given, but the given file is not valid.");
@@ -235,7 +235,7 @@ public class TransformCommand implements Callable<Integer> {
 				LOGGER.error("Could not find plugin for given source type!");
 				return 1;
 			}
-			LOGGER.debug("Detected source type %s...",
+			LOGGER.debug("Detected source type {}...",
 					sourceTypePlugin.getName());
 			TransformationModel.Language<?> language = TransformationModel.Language.of(sourceTypePlugin);
 			deserializer = language.deserializer();
@@ -251,7 +251,7 @@ public class TransformCommand implements Callable<Integer> {
 				LOGGER.error("Could not find plugin for given target type!");
 				return 2;
 			}
-			LOGGER.debug("Detected target type %s...",
+			LOGGER.debug("Detected target type {}...",
 					targetTypePlugin.getName());
 			steps.add(TransformationModel.Language.of(targetTypePlugin));
 		}
@@ -265,13 +265,13 @@ public class TransformCommand implements Callable<Integer> {
 			LOGGER.info("Won't write target model!");
 		}
 
-		LOGGER.info("Scheduled transformation order: %s", steps);
+		LOGGER.info("Scheduled transformation order: {}", steps);
 
 		return 0;
 	}
 
 	private static IPlugin<?> findPlugin(final String type, boolean benchmarking) {
-		LOGGER.debug("Try to find plugin for type %s...", type);
+		LOGGER.debug("Try to find plugin for type {}...", type);
 		Optional<IPlugin<?>> plugin;
 		if (!benchmarking) {
 			LOGGER.debug(
@@ -279,11 +279,11 @@ public class TransformCommand implements Callable<Integer> {
 			plugin = matchPluginName(type,
 					TraVarTPluginManager::getAvailablePlugins);
 		} else {
-			LOGGER.debug("Benchmarking plugins found: %d",
+			LOGGER.debug("Benchmarking plugins found: {}",
 					TraVarTPluginManager.getBenchmarkingPlugins().size());
 			TraVarTPluginManager.getBenchmarkingPlugins().values()
 					.forEach(e -> LOGGER.debug(
-							"Found benchmarking plugin with name: %s",
+							"Found benchmarking plugin with name: {}",
 							e.getName()));
 			plugin = matchPluginName(type,
 					TraVarTPluginManager::getBenchmarkingPlugins);
@@ -291,7 +291,7 @@ public class TransformCommand implements Callable<Integer> {
 		if (plugin.isPresent()) {
 			return plugin.get();
 		}
-		LOGGER.debug("No matching plugin for given type = %s found.", type);
+		LOGGER.debug("No matching plugin for given type = {} found.", type);
 		return null;
 	}
 
@@ -355,7 +355,7 @@ public class TransformCommand implements Callable<Integer> {
 
 		if (Objects.nonNull(benchmarks) && benchmarks.size() != 0) {
 			LOGGER.debug(
-					"Benchmarking option non-null (%s), initializing event bus...",
+					"Benchmarking option non-null ({}), initializing event bus...",
 					benchmarks);
 			// Need to match and activate benchmarks
 			bus = new EventBus();

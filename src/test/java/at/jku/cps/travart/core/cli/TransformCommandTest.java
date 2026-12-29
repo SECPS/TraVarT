@@ -1,14 +1,22 @@
 package at.jku.cps.travart.core.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -139,5 +147,37 @@ class TransformCommandTest {
 		assertEquals(0, transformWithPluginCommand(source, target.resolve("new")));
 		assertEquals(List.of("a.list.uvl", "b.list.uvl"), filesIn(target.resolve("new")));
 		assertEquals(LIST, Files.readString(source.resolve("a.list")), "The source file must not change");
+	}
+
+	@Test
+	void logMessagesContainTheValues() throws IOException {
+		List<String> messages = new ArrayList<>();
+		AbstractAppender appender = new AbstractAppender("test", null, null, true, Property.EMPTY_ARRAY) {
+			@Override
+			public void append(LogEvent event) {
+				messages.add(event.getMessage().getFormattedMessage());
+			}
+		};
+		appender.start();
+		Logger logger = (Logger) LogManager.getLogger(TransformCommand.class);
+		Level level = logger.getLevel();
+		logger.addAppender(appender);
+		logger.setLevel(Level.DEBUG);
+		try {
+			Path blacklist = Files.writeString(folder.resolve("blacklist.txt"), "other.list\n");
+			assertEquals(0, transform(write("m.list", LIST), "List", "UVL", "--blacklist-file", blacklist.toString()));
+			assertEquals(0, transform(write("m.uvl", UVL), "UVL", "List"));
+			assertEquals(5, transform(source, "Unknown", "UVL"));
+		} finally {
+			logger.setLevel(level);
+			logger.removeAppender(appender);
+		}
+		assertTrue(messages.containsAll(List.of("Reading blacklist file: " + folder.resolve("blacklist.txt"),
+				"Blacklisted 1 files!", "Try to find plugin for type List...", "Detected source type List...",
+				"Detected target type List...", "Scheduled transformation order: [Transformer]",
+				"No matching plugin for given type = Unknown found.")),
+				messages.toString());
+		assertFalse(messages.stream().anyMatch(m -> m.contains("%s") || m.contains("%d") || m.contains("{}")),
+				messages.toString());
 	}
 }

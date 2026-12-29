@@ -51,6 +51,12 @@ sealed interface TransformationModel {
 				boolean intermediate) throws NotSupportedVariabilityTypeException {
 			return new PluginModel<>(this, transformer.transform(model, modelName, strategy, intermediate));
 		}
+
+		/** Returns a short name for the log messages. */
+		@Override
+		public String toString() {
+			return transformer.getClass().getSimpleName();
+		}
 	}
 
 	/** A UVL model. */

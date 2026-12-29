@@ -52,7 +52,7 @@ public class ModelSizeBenchmark extends AbstractBenchmark<Integer> {
 		// size zero
 		if (diff != event.finalSize) {
 			LOGGER.warn(
-					"Feature count doesn't match with count reported by TransformationEndEvent: %d != %d",
+					"Feature count doesn't match with count reported by TransformationEndEvent: {} != {}",
 					diff, event.finalSize);
 			LOGGER.warn(
 					"This is expected if the used plugin does not emit NewFeatureEvents.");
