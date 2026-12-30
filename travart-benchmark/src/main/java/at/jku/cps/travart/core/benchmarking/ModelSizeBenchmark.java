@@ -5,13 +5,13 @@ import java.util.List;
 
 /**
  * Counts the elements before the first and after the last step, and the elements
- * that the transformers report as new. Transformers that report nothing have 0
- * new elements.
+ * that the transformers report as new. The new elements stay empty if the
+ * transformers report none.
  */
 public class ModelSizeBenchmark implements IBenchmark {
 
 	private Integer initialSize;
-	private int added;
+	private Integer added;
 	private Integer finalSize;
 	private boolean started;
 
@@ -22,7 +22,7 @@ public class ModelSizeBenchmark implements IBenchmark {
 
 	@Override
 	public void elementAdded(String name) {
-		added++;
+		added = added == null ? 1 : added + 1;
 	}
 
 	@Override

@@ -8,6 +8,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -145,7 +146,7 @@ class BenchmarkCommandTest {
 		write("broken.list", "?");
 		write("m.list", "A\nB\n");
 		assertEquals(0, benchmark("List", "UVL"));
-		assertEquals(List.of(HEADER, "broken.list,UVL,FAILED_DESERIALIZATION,,,,,,", "m.list,UVL,SUCCESS,T,0,2,0,3,T"),
+		assertEquals(List.of(HEADER, "broken.list,UVL,FAILED_DESERIALIZATION,,,,,,", "m.list,UVL,SUCCESS,T,,2,,3,T"),
 				results());
 	}
 
@@ -153,7 +154,7 @@ class BenchmarkCommandTest {
 	void reverseTransformationMeasuresOnlyTheWayBack() throws IOException {
 		write("m.uvl", UVL);
 		assertEquals(0, benchmark("UVL", "List", "--reverse-transformation"));
-		assertEquals(List.of(HEADER, "m.uvl,List,SUCCESS,T,0,2,0,3,T"), results());
+		assertEquals(List.of(HEADER, "m.uvl,List,SUCCESS,T,,2,,3,T"), results());
 	}
 
 	@Test
@@ -169,6 +170,17 @@ class BenchmarkCommandTest {
 		ListPlugin.hasStatistics = false;
 		assertEquals(0, benchmark("UVL", "List"));
 		assertEquals(List.of(HEADER, "m.uvl,List,SUCCESS,T,2,3,2,,T"), results());
+	}
+
+	/** 0 means that there was nothing to count, and empty that the plugin does not report it. */
+	@Test
+	void onlyReportedValuesAreWritten() {
+		IBenchmark complexity = new TransformationComplexityBenchmark();
+		assertEquals(Collections.singletonList(null), complexity.getResults());
+		complexity.elementAdded("A");
+		assertEquals(List.of(0), complexity.getResults());
+		complexity.elementSplit("A");
+		assertEquals(List.of(1), complexity.getResults());
 	}
 
 	@Test

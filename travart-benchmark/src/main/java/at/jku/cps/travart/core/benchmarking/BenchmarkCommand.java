@@ -153,9 +153,11 @@ public class BenchmarkCommand extends TransformCommand implements ICommandExtens
 		if (result == TransformationResult.SUCCESS) {
 			values.put(BenchmarkResultsWriter.DESERIALIZATION_TIME, TimeUnit.NANOSECONDS.toMicros(deserializationTime));
 			for (IBenchmark benchmark : benchmarks) {
-				System.out.println("Benchmark " + benchmark.getId() + " reports: " + benchmark.getResults());
 				for (int i = 0; i < benchmark.getResults().size(); i++) {
-					values.put(benchmark.getResultsHeader().get(i), benchmark.getResults().get(i));
+					String column = benchmark.getResultsHeader().get(i);
+					Number value = benchmark.getResults().get(i);
+					values.put(column, value);
+					System.out.println(file.getFileName() + ": " + column + " = " + (value == null ? "not reported" : value));
 				}
 			}
 		}
