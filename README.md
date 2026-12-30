@@ -49,12 +49,11 @@ All packages start with `at.jku.cps.travart.core`:
 
 |Package|Content|
 |-------|-------|
-|`common`|The interfaces: `IPlugin` and `ILanguage` for a language, `IDeserializer` to read, `ISerializer` to write, `IModelTransformer` to transform|
+|`common`|The interfaces: `IPlugin` and `ILanguage` for a language, `IDeserializer` to read, `ISerializer` to write, `IModelTransformer` to transform, `IObservableTransformer` to tell what happens during a transformation|
 |`basic`, `io`, `printer`|UVL as a language: reading, writing and printing|
-|`helpers`|Finds the plugins (`TraVarTPluginManager`), and helps with features and constraints (`TraVarTUtils`)|
+|`helpers`, `transformation`|Finds the plugins (`TraVarTPluginManager`), and helps with features and constraints (`TraVarTUtils`)|
 |`optimize`|Removes constraints that are not needed, see [Optimizing Models](#optimizing-models)|
 |`verify`|Checks UVL models|
-|`benchmarking`, `transformation`|Old classes to measure transformations. They are removed when all plugins use `IObservableTransformer`|
 
 ## Build
 

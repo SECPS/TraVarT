@@ -31,7 +31,6 @@ import org.pf4j.PluginDescriptorFinder;
 import org.pf4j.PluginManager;
 import org.pf4j.RuntimeMode;
 
-import at.jku.cps.travart.core.common.IBenchmarkingPlugin;
 import at.jku.cps.travart.core.common.IPlugin;
 
 /**
@@ -85,20 +84,6 @@ public final class TraVarTPluginManager {
 		for (final IPlugin<?> plugin : plugman.getExtensions(IPlugin.class)) {
 			availablePlugins.put(plugin.getId(), plugin);
 		}
-	}
-	
-	public static Map<String, IPlugin<?>> getBenchmarkingPlugins() {
-		// Avoid using instanceof, filter already found plugins
-		final var benchmarkingPlugins = plugman.getExtensions(IBenchmarkingPlugin.class);
-		LOGGER.debug("PF4J reports: " + benchmarkingPlugins.size() + " extensions of IBenchmarkingPlugin found");
-		LOGGER.debug("TraVarTPluginManager has already registered following plugins: " + availablePlugins);
-		final Map<String, IPlugin<?>> toReturn = new HashMap<>();
-		for (final IBenchmarkingPlugin<?> plugin : benchmarkingPlugins) {
-			if (toReturn.put(plugin.getName(), plugin) != null) {
-				throw new IllegalStateException("Two benchmarking plugins have the name " + plugin.getName());
-			}
-		}
-		return Collections.unmodifiableMap(toReturn);
 	}
 
 	/**
