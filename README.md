@@ -86,6 +86,10 @@ kconfig.getSerializer().serializeToFile(model, Path.of("car.Kconfig"));
 
 There are two strategies. The result of `ONE_WAY` is used on its own, it is not intended to be transformed back. `ROUNDTRIP` stores additional information in the result, so that it can be transformed back.
 
+## Contributors
+
+Information about the contributors can be found [here](CONTRIBUTORS.md).
+
 ## Licence
 
 TraVarT is licensed under the [Mozilla Public License 2.0](LICENSE).
