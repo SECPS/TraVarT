@@ -1,4 +1,4 @@
-package at.jku.cps.travart.core.cli;
+package at.jku.cps.travart.core.test;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -24,7 +24,7 @@ import de.vill.model.Group.GroupType;
 
 /**
  * A small plugin for the tests. A model of its language is a list of names, one
- * per line, and every name is an optional feature. It is registered in
+ * per line, and every name is an optional feature. It is used in all modules, and registered in
  * <code>META-INF/extensions.idx</code> of the test resources.
  */
 @Extension

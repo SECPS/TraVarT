@@ -12,12 +12,14 @@ New to TraVarT? [TraVarT-Example](https://github.com/transforming-variability-ar
 
 ## Modules
 
-This repository contains three modules. The plugins are in their own repositories.
+This repository contains four modules. The plugins are in their own repositories.
 
 ```mermaid
 flowchart TB
-    BENCH["<b>travart-benchmark</b><br/>measures transformations"] --> CLI
     CLI["<b>travart-cli</b><br/>command line"] --> CORE
+    BENCH["<b>travart-benchmark</b><br/>measures"] --> CORE
+    BCLI["<b>travart-benchmark-cli</b><br/>command benchmark"] --> CLI
+    BCLI --> BENCH
     APP["Your Java<br/>program"] --> CORE
     K["Plugin<br/>Kconfig"] --> CORE
     F["Plugin<br/>FeatureIDE"] --> CORE
@@ -25,7 +27,7 @@ flowchart TB
     CORE["<b>travart-core</b><br/>UVL, interfaces for the plugins, optimizer, statistics"]
     classDef here fill:#cfe8fc,stroke:#1f6feb,color:#0b2545
     classDef other fill:#f0f0f0,stroke:#8c8c8c,color:#222222
-    class BENCH,CLI,CORE here
+    class BCLI,BENCH,CLI,CORE here
     class APP,K,F,D other
 ```
 
@@ -35,7 +37,8 @@ Blue: in this repository. An arrow means "depends on". `travart-core` knows neit
 |------|-------|------|
 |`travart-core`|Reads and writes UVL, contains the interfaces for the plugins, and finds the plugins|in a Java program, or to write a plugin|
 |`travart-cli`|The command line. It brings `travart-core` with it|to transform files without writing code|
-|`travart-benchmark`|Adds the command `benchmark` to the command line. It brings `travart-cli` with it|to measure how long transformations take|
+|`travart-benchmark`|Measures transformations. It does not need the command line|to measure in a Java program|
+|`travart-benchmark-cli`|The command line with the additional command `benchmark`. It brings the three other modules with it|to measure many models on the command line|
 
 |Plugin|Repository|
 |------|----------|

@@ -24,11 +24,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import at.jku.cps.travart.core.helpers.TraVarTPluginManager;
+import at.jku.cps.travart.core.test.ListPlugin;
 import picocli.CommandLine;
 
 /**
- * Runs the transform command, and the command of a single plugin, on files. The
- * plugin is {@link ListPlugin}.
+ * Runs the transform command on files. The plugin is {@link ListPlugin}.
  */
 class TransformCommandTest {
 

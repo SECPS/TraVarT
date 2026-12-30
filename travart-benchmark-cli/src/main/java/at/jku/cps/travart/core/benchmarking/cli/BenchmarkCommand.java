@@ -1,21 +1,21 @@
-package at.jku.cps.travart.core.benchmarking;
+package at.jku.cps.travart.core.benchmarking.cli;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.ServiceLoader;
 import java.util.concurrent.TimeUnit;
 
+import at.jku.cps.travart.core.benchmarking.BenchmarkResultsWriter;
+import at.jku.cps.travart.core.benchmarking.Benchmarks;
+import at.jku.cps.travart.core.benchmarking.IBenchmark;
+import at.jku.cps.travart.core.benchmarking.Measurement;
 import at.jku.cps.travart.core.cli.ICommandExtension;
 import at.jku.cps.travart.core.cli.TransformCommand;
 import at.jku.cps.travart.core.cli.TransformationModel;
 import at.jku.cps.travart.core.cli.TransformationResult;
-import at.jku.cps.travart.core.common.IObservableTransformer;
-import at.jku.cps.travart.core.common.ITransformationObserver;
 import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
@@ -35,7 +35,7 @@ public class BenchmarkCommand extends TransformCommand implements ICommandExtens
 
 		@Override
 		public Iterator<String> iterator() {
-			return createBenchmarks().stream().map(IBenchmark::getId).iterator();
+			return new Benchmarks().names().iterator();
 		}
 	}
 
@@ -57,24 +57,19 @@ public class BenchmarkCommand extends TransformCommand implements ICommandExtens
 	private BenchmarkResultsWriter writer;
 
 	// The values of the current model
-	private List<IBenchmark> benchmarks;
+	private Measurement measurement;
 	private long deserializationTime;
 
-	private static List<IBenchmark> createBenchmarks() {
-		return ServiceLoader.load(IBenchmark.class).stream().map(ServiceLoader.Provider::get)
-				.sorted(Comparator.comparing(IBenchmark::getId)).toList();
-	}
-
-	private List<IBenchmark> createSelectedBenchmarks() {
-		return createBenchmarks().stream().filter(b -> selected == null || selected.contains(b.getId())).toList();
+	private List<IBenchmark> createBenchmarks() {
+		return selected == null ? new Benchmarks().all() : new Benchmarks().withNames(selected);
 	}
 
 	@Override
 	public Integer call() throws Exception {
-		List<String> names = createBenchmarks().stream().map(IBenchmark::getId).toList();
-		if (selected != null && !names.containsAll(selected)) {
-			throw new ParameterException(spec.commandLine(),
-					"Unknown benchmark in " + selected + ". There are: " + String.join(", ", names));
+		try {
+			createBenchmarks();
+		} catch (IllegalArgumentException e) {
+			throw new ParameterException(spec.commandLine(), e.getMessage());
 		}
 		try {
 			return super.call();
@@ -88,7 +83,7 @@ public class BenchmarkCommand extends TransformCommand implements ICommandExtens
 	@Override
 	protected void start() throws IOException {
 		if (resultsFile != null) {
-			writer = new BenchmarkResultsWriter(createSelectedBenchmarks(), resultsFile);
+			writer = new BenchmarkResultsWriter(createBenchmarks(), resultsFile);
 		}
 	}
 
@@ -111,7 +106,7 @@ public class BenchmarkCommand extends TransformCommand implements ICommandExtens
 
 	@Override
 	protected TransformationModel read(Path file) throws IOException, NotSupportedVariabilityTypeException {
-		benchmarks = createSelectedBenchmarks();
+		measurement = new Measurement(createBenchmarks());
 		long start = System.nanoTime();
 		TransformationModel model = super.read(file);
 		deserializationTime = System.nanoTime() - start;
@@ -124,24 +119,8 @@ public class BenchmarkCommand extends TransformCommand implements ICommandExtens
 		if (reverseTransformation && intermediate) {
 			return super.transform(model, language, modelName, intermediate);
 		}
-		IObservableTransformer observable = language.transformer() instanceof IObservableTransformer o ? o : null;
-		if (observable != null) {
-			observable.setObserver(new Observers(benchmarks));
-		}
-		try {
-			// Counting is not part of the measured time
-			Integer sourceSize = model.size();
-			long start = System.nanoTime();
-			TransformationModel result = super.transform(model, language, modelName, intermediate);
-			long time = System.nanoTime() - start;
-			Integer targetSize = result.size();
-			benchmarks.forEach(b -> b.transformed(sourceSize, targetSize, time));
-			return result;
-		} finally {
-			if (observable != null) {
-				observable.setObserver(null);
-			}
-		}
+		return measurement.measure(language.transformer(), model::size,
+				() -> super.transform(model, language, modelName, intermediate), TransformationModel::size);
 	}
 
 	@Override
@@ -152,36 +131,13 @@ public class BenchmarkCommand extends TransformCommand implements ICommandExtens
 		values.put(BenchmarkResultsWriter.RESULT, result);
 		if (result == TransformationResult.SUCCESS) {
 			values.put(BenchmarkResultsWriter.DESERIALIZATION_TIME, TimeUnit.NANOSECONDS.toMicros(deserializationTime));
-			for (IBenchmark benchmark : benchmarks) {
-				for (int i = 0; i < benchmark.getResults().size(); i++) {
-					String column = benchmark.getResultsHeader().get(i);
-					Number value = benchmark.getResults().get(i);
-					values.put(column, value);
-					System.out.println(file.getFileName() + ": " + column + " = " + (value == null ? "not reported" : value));
-				}
-			}
+			measurement.getResults().forEach((column, value) -> {
+				values.put(column, value);
+				System.out.println(file.getFileName() + ": " + column + " = " + (value == null ? "not reported" : value));
+			});
 		}
 		if (writer != null) {
 			writer.write(values);
-		}
-	}
-
-	/** Passes everything on to all benchmarks. */
-	private record Observers(List<IBenchmark> benchmarks) implements ITransformationObserver {
-
-		@Override
-		public void elementAdded(String name) {
-			benchmarks.forEach(b -> b.elementAdded(name));
-		}
-
-		@Override
-		public void elementSplit(String name) {
-			benchmarks.forEach(b -> b.elementSplit(name));
-		}
-
-		@Override
-		public void constraintAdded(String name) {
-			benchmarks.forEach(b -> b.constraintAdded(name));
 		}
 	}
 }

@@ -10,27 +10,34 @@
 	</parent>
 	<artifactId>travart-benchmark</artifactId>
 	<name>TraVarT Benchmark</name>
-	<description>Adds the command "benchmark", which measures transformations, to the command line</description>
+	<description>Measures transformations in a Java program</description>
 
 	<properties>
 		<root>${project.basedir}/..</root>
-		<exec.skip>false</exec.skip>
 	</properties>
 
 	<dependencies>
 		<dependency>
 			<groupId>at.jku.cps</groupId>
-			<artifactId>travart-cli</artifactId>
+			<artifactId>travart-core</artifactId>
 			<version>${project.version}</version>
+		</dependency>
+		<!-- The plugins implement an interface of this library. The application adds it -->
+		<dependency>
+			<groupId>org.pf4j</groupId>
+			<artifactId>pf4j</artifactId>
+			<version>3.16.1</version>
+			<scope>provided</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-csv</artifactId>
 			<version>1.14.1</version>
 		</dependency>
+		<!-- The plugin for the tests -->
 		<dependency>
 			<groupId>at.jku.cps</groupId>
-			<artifactId>travart-cli</artifactId>
+			<artifactId>travart-core</artifactId>
 			<version>${project.version}</version>
 			<type>test-jar</type>
 			<scope>test</scope>
@@ -42,28 +49,4 @@
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
-
-	<build>
-		<plugins>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-jar-plugin</artifactId>
-				<configuration>
-					<archive>
-						<manifest>
-							<addClasspath>true</addClasspath>
-							<mainClass>at.jku.cps.travart.core.cli.TraVarTCommand</mainClass>
-						</manifest>
-					</archive>
-				</configuration>
-			</plugin>
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>exec-maven-plugin</artifactId>
-				<configuration>
-					<mainClass>at.jku.cps.travart.core.cli.TraVarTCommand</mainClass>
-				</configuration>
-			</plugin>
-		</plugins>
-	</build>
 </project>

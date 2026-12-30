@@ -1,14 +1,23 @@
 # Measuring Transformations
 
-The module `travart-benchmark` adds the command `benchmark` to the [command line](CommandLine.md). It transforms models like the command `transform`, and measures the transformations. The plugins do not need a special class for this.
+There are two ways to measure, and one module for each of them:
 
-## Measure
+|Way|Module|
+|---|------|
+|[On the command line](#on-the-command-line), for many models|`travart-benchmark-cli`. It adds the command `benchmark` to the command line|
+|[In a Java program](#in-a-java-program)|`travart-benchmark`|
+
+The plugins do not need a special class for this.
+
+## On the Command Line
+
+With the module `travart-benchmark-cli`, the [command line](CommandLine.md) has the command `benchmark`. It works like the command `transform`, and measures the transformations:
 
 ```
 travart benchmark models results --source-type UVL --target-type Kconfig --write-benchmarks times.csv
 ```
 
-transforms all models in the folder `models`, and writes one line for each model into `times.csv`. In addition to the options of `transform`, there are:
+This transforms all models in the folder `models`, and writes one line for each model into `times.csv`. In addition to the options of `transform`, there are:
 
 |Option|Meaning|
 |------|-------|
@@ -17,6 +26,21 @@ transforms all models in the folder `models`, and writes one line for each model
 |`--reverse-transformation`|Transforms the models back directly, and measures only the way back|
 
 With `--no-serialize`, only the results of the measurement are written, not the transformed models.
+
+## In a Java Program
+
+Add `travart-benchmark` to the dependencies. A `Measurement` transforms a model with a plugin, and stores the results:
+
+```java
+Measurement measurement = new Measurement();
+KconfigModel model = measurement.transform(new KconfigPluginImpl(), uvl, "car", STRATEGY.ONE_WAY);
+Map<String, Number> results = measurement.getResults();
+```
+
+`results` contains the columns that are described below, e.g., `transformationTime`. A value that the plugin does not report is `null`.
+
+- Create a new `Measurement` for every model. If you use the same object for two steps, e.g., from Kconfig to UVL and from UVL to DOPLER, it measures both together.
+- `new Measurement(new Benchmarks().withNames(List.of("modelSize")))` measures only the size.
 
 ## The Results
 
@@ -43,7 +67,7 @@ With `--no-serialize`, only the results of the measurement are written, not the 
 |Sizes|returns its statistics in `IPlugin.getStatistics()`|
 |New elements and complexity|has a transformer that also implements `IObservableTransformer`|
 
-The interface is part of `travart-core`, so a plugin never depends on `travart-benchmark`. The transformer tells an observer what it does:
+The interface is part of `travart-core`, so a plugin never depends on one of these modules. The transformer tells an observer what it does:
 
 ```java
 public class MyTransformer implements IModelTransformer<MyModel>, IObservableTransformer {

@@ -33,6 +33,14 @@
 			<artifactId>picocli</artifactId>
 			<version>4.7.7</version>
 		</dependency>
+		<!-- The plugin for the tests -->
+		<dependency>
+			<groupId>at.jku.cps</groupId>
+			<artifactId>travart-core</artifactId>
+			<version>${project.version}</version>
+			<type>test-jar</type>
+			<scope>test</scope>
+		</dependency>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter</artifactId>
@@ -54,14 +62,6 @@
 						</manifest>
 					</archive>
 				</configuration>
-				<executions>
-					<!-- The plugin for the tests is also used in travart-benchmark -->
-					<execution>
-						<goals>
-							<goal>test-jar</goal>
-						</goals>
-					</execution>
-				</executions>
 			</plugin>
 		</plugins>
 	</build>

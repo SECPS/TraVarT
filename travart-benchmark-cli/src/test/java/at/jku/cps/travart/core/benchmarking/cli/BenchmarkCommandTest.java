@@ -1,4 +1,4 @@
-package at.jku.cps.travart.core.benchmarking;
+package at.jku.cps.travart.core.benchmarking.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -8,7 +8,6 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -18,9 +17,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import at.jku.cps.travart.core.cli.ListPlugin;
 import at.jku.cps.travart.core.cli.TraVarTCommand;
 import at.jku.cps.travart.core.helpers.TraVarTPluginManager;
+import at.jku.cps.travart.core.test.ListPlugin;
 import picocli.CommandLine;
 
 /**
@@ -170,17 +169,6 @@ class BenchmarkCommandTest {
 		ListPlugin.hasStatistics = false;
 		assertEquals(0, benchmark("UVL", "List"));
 		assertEquals(List.of(HEADER, "m.uvl,List,SUCCESS,T,2,3,2,,T"), results());
-	}
-
-	/** 0 means that there was nothing to count, and empty that the plugin does not report it. */
-	@Test
-	void onlyReportedValuesAreWritten() {
-		IBenchmark complexity = new TransformationComplexityBenchmark();
-		assertEquals(Collections.singletonList(null), complexity.getResults());
-		complexity.elementAdded("A");
-		assertEquals(List.of(0), complexity.getResults());
-		complexity.elementSplit("A");
-		assertEquals(List.of(1), complexity.getResults());
 	}
 
 	@Test

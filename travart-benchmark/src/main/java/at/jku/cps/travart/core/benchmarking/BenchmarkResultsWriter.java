@@ -22,10 +22,10 @@ import org.apache.commons.csv.CSVRecord;
  */
 public class BenchmarkResultsWriter implements AutoCloseable {
 
-	static final String FILE_NAME = "fileName";
-	static final String TARGET_TYPE = "targetType";
-	static final String RESULT = "result";
-	static final String DESERIALIZATION_TIME = "deserializationTime";
+	public static final String FILE_NAME = "fileName";
+	public static final String TARGET_TYPE = "targetType";
+	public static final String RESULT = "result";
+	public static final String DESERIALIZATION_TIME = "deserializationTime";
 
 	private final List<String> columns = new ArrayList<>(
 			List.of(FILE_NAME, TARGET_TYPE, RESULT, DESERIALIZATION_TIME));

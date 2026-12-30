@@ -20,7 +20,7 @@ In the following, `travart` stands for this call or for `travart.sh` of the exam
 |-------|------------|
 |`plugin`|Lists the plugins that were found, with the name of their language|
 |`transform`|Transforms a model, or all models in a folder|
-|`benchmark`|Does the same, and measures the transformations, see [Benchmark.md](Benchmark.md). Only available with the module `travart-benchmark`|
+|`benchmark`|Does the same, and measures the transformations, see [Benchmark.md](Benchmark.md). Only available with the module `travart-benchmark-cli`|
 |`help`|Explains a command, e.g., `help transform`|
 
 The option `-v` or `--verbose` shows what happens. It works with every command.
