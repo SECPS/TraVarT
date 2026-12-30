@@ -30,6 +30,7 @@ The plugins read and write the variability artifacts, and transform them to the 
 |Kconfig|[TraVarT-Kconfig-Language](https://github.com/transforming-variability-artifacts/TraVarT-Kconfig-Language)|
 |FeatureIDE|[TraVarT-FeatureIDEPlugin](https://github.com/transforming-variability-artifacts/TraVarT-FeatureIDEPlugin)|
 |DOPLER|[TraVarT-DOPLERPlugin](https://github.com/transforming-variability-artifacts/TraVarT-DOPLERPlugin)|
+|PPR-DSL|[TraVarT-PPR-DSLPlugin](https://github.com/transforming-variability-artifacts/TraVarT-PPR-DSLPlugin)|
 
 ## Documentation
 
@@ -84,6 +85,10 @@ kconfig.getSerializer().serializeToFile(model, Path.of("car.Kconfig"));
 ```
 
 There are two strategies. The result of `ONE_WAY` is used on its own, it is not intended to be transformed back. `ROUNDTRIP` stores additional information in the result, so that it can be transformed back.
+
+## Licence
+
+TraVarT is licensed under the [Mozilla Public License 2.0](LICENSE).
 
 ## Publications
 Start with the first one. If you use TraVarT in your work, please cite it.
