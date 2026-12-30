@@ -14,24 +14,9 @@ New to TraVarT? [TraVarT-Example](https://github.com/transforming-variability-ar
 
 This repository contains four modules. The plugins are in their own repositories.
 
-```mermaid
-flowchart TB
-    CLI["<b>travart-cli</b><br/>command line"] --> CORE
-    MEASURE["<b>travart-measurement</b><br/>measures"] --> CORE
-    MCLI["<b>travart-measurement-cli</b><br/>command measure"] --> CLI
-    MCLI --> MEASURE
-    APP["Your Java<br/>program"] --> CORE
-    K["Plugin<br/>Kconfig"] --> CORE
-    F["Plugin<br/>FeatureIDE"] --> CORE
-    D["Plugin<br/>DOPLER"] --> CORE
-    CORE["<b>travart-core</b><br/>UVL, interfaces for the plugins, optimizer, statistics"]
-    classDef here fill:#cfe8fc,stroke:#1f6feb,color:#0b2545
-    classDef other fill:#f0f0f0,stroke:#8c8c8c,color:#222222
-    class MCLI,MEASURE,CLI,CORE here
-    class APP,K,F,D other
-```
+![The plugins transform the variability artifacts to the pivot model UVL in travart-core and back. The command line and the measurement use travart-core.](docs/images/modules.svg)
 
-Blue: in this repository. An arrow means "depends on". `travart-core` knows neither the command line nor the plugins. The command line finds the plugins when it starts, a Java program adds the ones that it needs as Maven dependencies.
+The plugins read and write the variability artifacts, and transform them to the pivot model and back. `travart-core` knows neither the command line nor the plugins. The command line finds the plugins when it starts, a Java program adds the ones that it needs as Maven dependencies.
 
 |Module|Content|Use it|
 |------|-------|------|

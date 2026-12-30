@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 850" width="900" height="850" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif" fill="#000">
+<title id="title">The modules of TraVarT</title>
+<desc id="desc">Plugins read and write the variability artifacts and transform them to and from the pivot model UVL in travart-core. travart-cli and travart-measurement use travart-core. travart-measurement-cli uses both of them.</desc>
+<style>.m{font-family:Menlo,Consolas,"DejaVu Sans Mono",monospace}</style>
+<defs>
+<marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z"/></marker>
+<marker id="u" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10" fill="none" stroke="#000" stroke-width="1.6"/></marker>
+</defs>
+<rect width="900" height="850" fill="#fff"/>
+<rect x="76" y="16" width="176" height="140" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="69" y="23" width="176" height="140" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="62" y="30" width="176" height="140" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="280" y="16" width="176" height="140" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="273" y="23" width="176" height="140" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="266" y="30" width="176" height="140" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="484" y="16" width="176" height="140" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="477" y="23" width="176" height="140" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="470" y="30" width="176" height="140" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="688" y="16" width="176" height="140" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="681" y="23" width="176" height="140" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="674" y="30" width="176" height="140" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<path d="M150.0,64L108.0,92M150.0,64L192.0,92" stroke="#000"/>
+<rect x="124.0" y="42" width="52" height="24" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="150.0" y="60" font-size="15" text-anchor="middle">A</text>
+<rect x="82.0" y="98" width="52" height="24" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="108.0" y="116" font-size="15" text-anchor="middle">B</text>
+<circle cx="108.0" cy="93" r="5.5" fill="#000" stroke="#000"/>
+<rect x="166.0" y="98" width="52" height="24" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="192.0" y="116" font-size="15" text-anchor="middle">C</text>
+<circle cx="192.0" cy="93" r="5.5" fill="#fff" stroke="#000"/>
+<text x="150.0" y="143" font-size="14" text-anchor="middle">Feature Model</text>
+<text x="150.0" y="160" font-size="12" text-anchor="middle">FeatureIDE</text>
+<rect x="272" y="42" width="164" height="78" fill="none" stroke="#000"/>
+<path d="M272,68h164" stroke="#000"/>
+<path d="M272,94h164" stroke="#000"/>
+<text x="281.0" y="59" font-size="10" text-anchor="middle">ID</text>
+<text x="281.0" y="85" font-size="10" text-anchor="middle">1</text>
+<text x="281.0" y="111" font-size="10" text-anchor="middle">2</text>
+<path d="M290,42v78" stroke="#000"/>
+<text x="313.0" y="59" font-size="10" text-anchor="middle">Question</text>
+<text x="313.0" y="85" font-size="10" text-anchor="middle">Engine?</text>
+<text x="313.0" y="111" font-size="10" text-anchor="middle">Color?</text>
+<path d="M336,42v78" stroke="#000"/>
+<text x="352.0" y="59" font-size="10" text-anchor="middle">Type</text>
+<text x="352.0" y="85" font-size="10" text-anchor="middle">Bool</text>
+<text x="352.0" y="111" font-size="10" text-anchor="middle">Enum</text>
+<path d="M368,42v78" stroke="#000"/>
+<text x="387.0" y="59" font-size="10" text-anchor="middle">Range</text>
+<text x="387.0" y="85" font-size="10" text-anchor="middle">{T, F}</text>
+<text x="387.0" y="111" font-size="10" text-anchor="middle">{E, …}</text>
+<path d="M406,42v78" stroke="#000"/>
+<text x="421.0" y="59" font-size="10" text-anchor="middle">Rules</text>
+<text x="421.0" y="85" font-size="10" text-anchor="middle">1→2</text>
+<text x="421.0" y="111" font-size="10" text-anchor="middle"></text>
+<text x="354.0" y="143" font-size="14" text-anchor="middle">Decision Model</text>
+<text x="354.0" y="160" font-size="12" text-anchor="middle">DOPLER</text>
+<text x="500" y="52" font-size="11" text-anchor="start" class="m">config A</text>
+<text x="500" y="66" font-size="11" text-anchor="start" class="m">  bool "A"</text>
+<text x="500" y="80" font-size="11" text-anchor="start" class="m"></text>
+<text x="500" y="94" font-size="11" text-anchor="start" class="m">config B</text>
+<text x="500" y="108" font-size="11" text-anchor="start" class="m">  bool "B"</text>
+<text x="500" y="122" font-size="11" text-anchor="start" class="m">  depends on A</text>
+<text x="558.0" y="143" font-size="14" text-anchor="middle">Configuration Options</text>
+<text x="558.0" y="160" font-size="12" text-anchor="middle">Kconfig</text>
+<text x="762.0" y="96" font-size="15" text-anchor="middle">Variability Artifact</text>
+<text x="762.0" y="116" font-size="15" text-anchor="middle">Type N</text>
+<rect x="62" y="212" width="176" height="52" fill="#eeeeee" stroke="#000" stroke-width="1.2"/>
+<text x="150.0" y="234" font-size="14" text-anchor="middle">FeatureIDE Plugin</text>
+<text x="150.0" y="252" font-size="9.5" text-anchor="middle" class="m">reader, writer, transformer</text>
+<path d="M120,170V211" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
+<path d="M180,212V171" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
+<path d="M120,264V322" fill="none" stroke="#000" stroke-width="2.6"/>
+<path d="M180,322V265" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
+<rect x="266" y="212" width="176" height="52" fill="#eeeeee" stroke="#000" stroke-width="1.2"/>
+<text x="354.0" y="234" font-size="14" text-anchor="middle">DOPLER Plugin</text>
+<text x="354.0" y="252" font-size="9.5" text-anchor="middle" class="m">reader, writer, transformer</text>
+<path d="M324,170V211" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
+<path d="M384,212V171" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
+<path d="M324,264V322" fill="none" stroke="#000" stroke-width="2.6"/>
+<path d="M384,322V265" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
+<rect x="470" y="212" width="176" height="52" fill="#eeeeee" stroke="#000" stroke-width="1.2"/>
+<text x="558.0" y="234" font-size="14" text-anchor="middle">Kconfig Plugin</text>
+<text x="558.0" y="252" font-size="9.5" text-anchor="middle" class="m">reader, writer, transformer</text>
+<path d="M528,170V211" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
+<path d="M588,212V171" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
+<path d="M528,264V322" fill="none" stroke="#000" stroke-width="2.6"/>
+<path d="M588,322V265" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
+<rect x="674" y="212" width="176" height="52" fill="#eeeeee" stroke="#000" stroke-width="1.2"/>
+<text x="762.0" y="234" font-size="14" text-anchor="middle">Your Plugin</text>
+<text x="762.0" y="252" font-size="9.5" text-anchor="middle" class="m">reader, writer, transformer</text>
+<path d="M732,170V211" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
+<path d="M792,212V171" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
+<path d="M732,264V322" fill="none" stroke="#000" stroke-width="2.6"/>
+<path d="M792,322V265" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
+<rect x="30" y="286" width="840" height="410" fill="none" stroke="#000" stroke-width="1.2"/>
+<text transform="translate(58,491) rotate(-90)" font-size="25" font-weight="bold" text-anchor="middle">T<tspan font-size="19">RA</tspan>V<tspan font-size="19">AR</tspan>T</text>
+<path d="M118.7,322H793.3" fill="none" stroke="#000" stroke-width="2.6"/>
+<rect x="84" y="346" width="770" height="194" fill="#cfe8fc" stroke="#000" stroke-width="1.2"/>
+<path d="M469,322V367" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
+<text x="98" y="369" font-size="16" text-anchor="start" font-weight="bold">travart-core</text>
+<rect x="98" y="392" width="214" height="134" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="205" y="416" font-size="15" text-anchor="middle">Interfaces for Plugins</text>
+<text x="205" y="442" font-size="11" text-anchor="middle" class="m">IPlugin</text>
+<text x="205" y="462" font-size="11" text-anchor="middle" class="m">IDeserializer, ISerializer</text>
+<text x="205" y="482" font-size="11" text-anchor="middle" class="m">IModelTransformer</text>
+<text x="205" y="502" font-size="11" text-anchor="middle" class="m">IObservableTransformer</text>
+<rect x="344" y="368" width="250" height="158" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="469" y="392" font-size="17" text-anchor="middle">Pivot Model: UVL</text>
+<text x="362" y="416" font-size="11.5" text-anchor="start" class="m">1. clear unit of variability</text>
+<text x="362" y="434" font-size="11.5" text-anchor="start" class="m">2. set of basic data types</text>
+<text x="362" y="452" font-size="11.5" text-anchor="start" class="m">3. concept of composite</text>
+<text x="362" y="470" font-size="11.5" text-anchor="start" class="m">4. concept of hierarchy</text>
+<text x="362" y="488" font-size="11.5" text-anchor="start" class="m">5. concept of dependencies</text>
+<text x="362" y="506" font-size="11.5" text-anchor="start" class="m">   and constraints</text>
+<rect x="626" y="392" width="214" height="60" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="733" y="416" font-size="15" text-anchor="middle">Optimizer</text>
+<text x="733" y="437" font-size="11" text-anchor="middle">removes unneeded constraints</text>
+<rect x="626" y="466" width="214" height="60" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="733" y="490" font-size="15" text-anchor="middle">Statistics</text>
+<text x="733" y="511" font-size="11" text-anchor="middle">size of a model</text>
+<rect x="98" y="592" width="214" height="70" fill="#cfe8fc" stroke="#000" stroke-width="1.2"/>
+<text x="205.0" y="623" font-size="15" text-anchor="middle" font-weight="bold">travart-cli</text>
+<text x="205.0" y="644" font-size="12" text-anchor="middle">command line</text>
+<rect x="344" y="592" width="250" height="70" fill="#cfe8fc" stroke="#000" stroke-width="1.2"/>
+<text x="469.0" y="623" font-size="15" text-anchor="middle" font-weight="bold">travart-measurement-cli</text>
+<text x="469.0" y="644" font-size="12" text-anchor="middle">command line that also measures</text>
+<rect x="626" y="592" width="214" height="70" fill="#cfe8fc" stroke="#000" stroke-width="1.2"/>
+<text x="733.0" y="623" font-size="15" text-anchor="middle" font-weight="bold">travart-measurement</text>
+<text x="733.0" y="644" font-size="12" text-anchor="middle">measures transformations</text>
+<path d="M205,592V541" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<path d="M733,592V541" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<path d="M344,627H313" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<path d="M594,627H625" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<rect x="98" y="740" width="214" height="56" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="205.0" y="763" font-size="14" text-anchor="middle">Transform Files</text>
+<text x="205.0" y="783" font-size="11" text-anchor="middle" class="m">travart transform</text>
+<rect x="344" y="740" width="250" height="56" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="469.0" y="763" font-size="14" text-anchor="middle">Measure Many Models</text>
+<text x="469.0" y="783" font-size="11" text-anchor="middle" class="m">travart measure</text>
+<rect x="626" y="740" width="214" height="56" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="733.0" y="763" font-size="14" text-anchor="middle">Your Java Program</text>
+<text x="733.0" y="783" font-size="11" text-anchor="middle">with the plugins it needs</text>
+<path d="M205,740V663" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<path d="M469,740V663" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<path d="M733,740V663" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<path d="M840,768H847V541" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<rect x="98" y="817" width="18" height="13" fill="#cfe8fc" stroke="#000"/>
+<text x="124" y="828" font-size="12" text-anchor="start">module in this repository</text>
+<rect x="290" y="817" width="18" height="13" fill="#eeeeee" stroke="#000"/>
+<text x="316" y="828" font-size="12" text-anchor="start">in its own repository</text>
+<path d="M462,824H498" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
+<text x="506" y="828" font-size="12" text-anchor="start">flow of the models</text>
+<path d="M654,824H690" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<text x="698" y="828" font-size="12" text-anchor="start">uses</text>
+</svg>
