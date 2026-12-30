@@ -11,7 +11,7 @@ A plugin adds one language to TraVarT. It depends on `travart-core` only.
    With both, the valid configurations have to stay the same.
 4. **Count:** implement `IStatistics`, which counts the elements and constraints of a model.
 5. **Entry point:** implement `IPlugin`, which returns the objects of the other classes. Annotate it with `@Extension`, so that the command line finds it.
-6. **Optional:** implement `IObservableTransformer` in the transformer, to tell what happens during a transformation. See [What a Plugin Has to Do](Benchmark.md#what-a-plugin-has-to-do).
+6. **Optional:** implement `IObservableTransformer` in the transformer, to tell what happens during a transformation. See [What a Plugin Has to Do](Measurement.md#what-a-plugin-has-to-do).
 7. **Jar:** build a jar that contains the libraries of the plugin, but not `travart-core`. The manifest needs the entries `Plugin-Id`, `Plugin-Version` and `Plugin-Class`.
 
 The [Kconfig plugin](https://github.com/transforming-variability-artifacts/TraVarT-Kconfig-Language) is a complete example, including the `pom.xml` that builds the jar.

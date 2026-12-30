@@ -128,8 +128,8 @@ class TransformCommandTest {
 	}
 
 	@Test
-	void benchmarksAreNotPartOfThisModule() throws IOException {
-		assertEquals(2, transform(write("m.list", LIST), "List", "UVL", "--benchmark", "modelSize"));
+	void measuringIsNotPartOfThisModule() throws IOException {
+		assertEquals(2, transform(write("m.list", LIST), "List", "UVL", "--metrics", "modelSize"));
 		assertEquals(Set.of("transform", "plugin", "help"), TraVarTCommand.createCommandLine().getSubcommands().keySet());
 	}
 

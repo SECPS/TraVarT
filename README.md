@@ -17,9 +17,9 @@ This repository contains four modules. The plugins are in their own repositories
 ```mermaid
 flowchart TB
     CLI["<b>travart-cli</b><br/>command line"] --> CORE
-    BENCH["<b>travart-benchmark</b><br/>measures"] --> CORE
-    BCLI["<b>travart-benchmark-cli</b><br/>command benchmark"] --> CLI
-    BCLI --> BENCH
+    MEASURE["<b>travart-measurement</b><br/>measures"] --> CORE
+    MCLI["<b>travart-measurement-cli</b><br/>command measure"] --> CLI
+    MCLI --> MEASURE
     APP["Your Java<br/>program"] --> CORE
     K["Plugin<br/>Kconfig"] --> CORE
     F["Plugin<br/>FeatureIDE"] --> CORE
@@ -27,7 +27,7 @@ flowchart TB
     CORE["<b>travart-core</b><br/>UVL, interfaces for the plugins, optimizer, statistics"]
     classDef here fill:#cfe8fc,stroke:#1f6feb,color:#0b2545
     classDef other fill:#f0f0f0,stroke:#8c8c8c,color:#222222
-    class BCLI,BENCH,CLI,CORE here
+    class MCLI,MEASURE,CLI,CORE here
     class APP,K,F,D other
 ```
 
@@ -37,8 +37,8 @@ Blue: in this repository. An arrow means "depends on". `travart-core` knows neit
 |------|-------|------|
 |`travart-core`|Reads and writes UVL, contains the interfaces for the plugins, and finds the plugins|in a Java program, or to write a plugin|
 |`travart-cli`|The command line. It brings `travart-core` with it|to transform files without writing code|
-|`travart-benchmark`|Measures transformations. It does not need the command line|to measure in a Java program|
-|`travart-benchmark-cli`|The command line with the additional command `benchmark`. It brings the three other modules with it|to measure many models on the command line|
+|`travart-measurement`|Measures transformations. It does not need the command line|to measure in a Java program|
+|`travart-measurement-cli`|The command line with the additional command `measure`. It brings the three other modules with it|to measure many models on the command line|
 
 |Plugin|Repository|
 |------|----------|
@@ -54,7 +54,7 @@ Blue: in this repository. An arrow means "depends on". `travart-core` knows neit
 |transform files without writing code|[Command Line](docs/CommandLine.md)|
 |use TraVarT in a Java program|[Use TraVarT in Java](#use-travart-in-java)|
 |add a language|[Write a Plugin](docs/WriteAPlugin.md)|
-|measure transformations|[Measuring Transformations](docs/Benchmark.md)|
+|measure transformations|[Measuring Transformations](docs/Measurement.md)|
 |remove constraints that are not needed|[Optimizing Models](docs/Optimizer.md)|
 
 ## Build

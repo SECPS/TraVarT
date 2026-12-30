@@ -13,8 +13,8 @@
 	<modules>
 		<module>travart-core</module>
 		<module>travart-cli</module>
-		<module>travart-benchmark</module>
-		<module>travart-benchmark-cli</module>
+		<module>travart-measurement</module>
+		<module>travart-measurement-cli</module>
 	</modules>
 
 	<properties>
@@ -29,7 +29,7 @@
 		<log4j.version>2.26.1</log4j.version>
 		<!-- The folder with checkstyle.xml and LICENSE. Every module sets its own path. -->
 		<root>${project.basedir}</root>
-		<!-- "mvn exec:java" only starts the command line. This is done in travart-benchmark-cli, because there it has all commands -->
+		<!-- "mvn exec:java" only starts the command line. This is done in travart-measurement-cli, because there it has all commands -->
 		<exec.skip>true</exec.skip>
 	</properties>
 
