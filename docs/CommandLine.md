@@ -23,7 +23,7 @@ In the following, `travart` stands for this call or for `travart.sh` of the exam
 |`measure`|Does the same, and measures the transformations, see [Measurement.md](Measurement.md). Only available with the module `travart-measurement-cli`|
 |`help`|Explains a command, e.g., `help transform`|
 
-The option `-v` or `--verbose` shows what happens. It works with every command.
+If something cannot be transformed, there is a warning, e.g., `WARN  FeatureIDE cannot store the attributes [cost], they are lost`. Warnings and errors are written to the error output. The option `-v` or `--verbose` shows everything that happens. It works with every command.
 
 ## Transform
 

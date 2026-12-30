@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TraVarT warns when something is left out. Without this file, only errors are shown. The option -v shows everything. -->
+<Configuration status="WARN">
+	<Appenders>
+		<Console name="console" target="SYSTEM_ERR">
+			<PatternLayout pattern="%-5level %msg%n"/>
+		</Console>
+	</Appenders>
+	<Loggers>
+		<Root level="WARN">
+			<AppenderRef ref="console"/>
+		</Root>
+	</Loggers>
+</Configuration>
