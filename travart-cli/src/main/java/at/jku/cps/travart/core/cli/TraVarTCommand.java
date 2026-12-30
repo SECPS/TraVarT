@@ -15,6 +15,8 @@
  *******************************************************************************/
 package at.jku.cps.travart.core.cli;
 
+import java.util.ServiceLoader;
+
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.core.config.Configurator;
 
@@ -26,7 +28,7 @@ import picocli.CommandLine.Option;
 import picocli.CommandLine.ScopeType;
 
 @Command(name = "travart", subcommands = {TransformCommand.class,
-		PluginCommand.class, BenchmarkCommand.class,
+		PluginCommand.class,
 		HelpCommand.class}, mixinStandardHelpOptions = true, version = "0.0.1", description = "TraVarT main command to transform and validate variability artifacts.")
 public class TraVarTCommand {
 
@@ -46,8 +48,17 @@ public class TraVarTCommand {
 		if (args.length != 0) {
 			arg = args;
 		}
-		int exitCode = new CommandLine(new TraVarTCommand()).execute(arg);
+		int exitCode = createCommandLine().execute(arg);
 		// TraVarTPluginManager.stopPlugins();
 		System.exit(exitCode);
+	}
+
+	/** Creates the command line with the commands of all modules. */
+	public static CommandLine createCommandLine() {
+		CommandLine commandLine = new CommandLine(new TraVarTCommand());
+		for (ICommandExtension command : ServiceLoader.load(ICommandExtension.class)) {
+			commandLine.addSubcommand(command);
+		}
+		return commandLine;
 	}
 }

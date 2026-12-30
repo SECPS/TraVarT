@@ -1,0 +1,3 @@
+at.jku.cps.travart.core.benchmarking.ModelSizeBenchmark
+at.jku.cps.travart.core.benchmarking.TransformationComplexityBenchmark
+at.jku.cps.travart.core.benchmarking.TransformationTimeBenchmark

@@ -3,27 +3,36 @@ package at.jku.cps.travart.core.transformation;
 import java.time.Instant;
 import java.util.Objects;
 
-import org.apache.logging.log4j.LogManager;
 import org.slf4j.event.Level;
 
 import com.google.common.eventbus.EventBus;
+import com.google.common.eventbus.Subscribe;
 
-import at.jku.cps.travart.core.FeatureModelStatistics;
-import at.jku.cps.travart.core.benchmarking.IBenchmarkingEvent;
+import at.jku.cps.travart.core.benchmarking.AdditionalConstraintEvent;
 import at.jku.cps.travart.core.benchmarking.IEmitting;
 import at.jku.cps.travart.core.benchmarking.MuteEvent;
-import at.jku.cps.travart.core.benchmarking.TransformationBeginEvent;
-import at.jku.cps.travart.core.benchmarking.TransformationEndEvent;
+import at.jku.cps.travart.core.benchmarking.NewFeatureEvent;
+import at.jku.cps.travart.core.benchmarking.OneToNTransformationEvent;
 import at.jku.cps.travart.core.benchmarking.UnmuteEvent;
 import at.jku.cps.travart.core.common.IModelTransformer;
+import at.jku.cps.travart.core.common.IObservableTransformer;
 import at.jku.cps.travart.core.common.IStatistics;
+import at.jku.cps.travart.core.common.ITransformationObserver;
 import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
 import de.vill.model.FeatureModel;
 
+/**
+ * The old way to tell what a transformer does, with events. It stays until all
+ * plugins use {@link IObservableTransformer}, and passes the events on to the
+ * {@link ITransformationObserver}.
+ *
+ * @param <T> the type of the models
+ */
 public abstract class AbstractBenchmarkingTransformer<T>
 		implements
 			IEmitting,
-			IModelTransformer<T> {
+			IModelTransformer<T>,
+			IObservableTransformer {
 
 	protected EventBus bus;
 	protected Level verbosity;
@@ -32,51 +41,52 @@ public abstract class AbstractBenchmarkingTransformer<T>
 	final public FeatureModel transform(T model, String modelName,
 			STRATEGY strategy, boolean intermediate)
 			throws NotSupportedVariabilityTypeException {
-		FeatureModel transformationResult;
-		post(new TransformationBeginEvent(Instant.now(), modelName,
-				model.hashCode(),
-				getTargetStatistics().getVariabilityElementsCount(model)),
-				Level.INFO);
-		try {
-			transformationResult = transformInner(model, modelName, strategy);
-		} catch (Exception e) {
-			post(new TransformationEndEvent(Instant.now(), modelName,
-					model.hashCode(), 0, false, intermediate), Level.INFO);
-			throw e;
-		}
-		FeatureModelStatistics statProvider = new FeatureModelStatistics();
-		post(new TransformationEndEvent(Instant.now(), modelName,
-				model.hashCode(),
-				statProvider.getVariabilityElementsCount(transformationResult),
-				true, intermediate), Level.INFO);
-		statProvider.logModelStatistics(LogManager.getLogger(),
-				transformationResult);
-		return transformationResult;
+		return transformInner(model, modelName, strategy);
 	}
 
 	@Override
 	final public T transform(FeatureModel model, String modelName,
 			STRATEGY strategy, boolean intermediate)
 			throws NotSupportedVariabilityTypeException {
-		T transformationResult;
-		FeatureModelStatistics statProvider = new FeatureModelStatistics();
-		post(new TransformationBeginEvent(Instant.now(), modelName,
-				model.hashCode(),
-				statProvider.getVariabilityElementsCount(model)), Level.INFO);
-		try {
-			transformationResult = transformInner(model, modelName, strategy);
-		} catch (Exception e) {
-			post(new TransformationEndEvent(Instant.now(), modelName,
-					model.hashCode(), 0, false, intermediate), Level.INFO);
-			throw e;
+		return transformInner(model, modelName, strategy);
+	}
+
+	@Override
+	public void setObserver(ITransformationObserver observer) {
+		if (observer == null) {
+			bus = null;
+			return;
 		}
-		post(new TransformationEndEvent(Instant.now(), modelName,
-				model.hashCode(), getTargetStatistics()
-						.getVariabilityElementsCount(transformationResult),
-				true, intermediate), Level.INFO);
-		getTargetStatistics().logModelStatistics(LogManager.getLogger(),
-				transformationResult);
-		return transformationResult;
+		bus = new EventBus();
+		bus.register(new Events(observer));
+		verbosity = Level.TRACE;
+	}
+
+	/** Passes the events on to an observer. */
+	private static final class Events {
+
+		private final ITransformationObserver observer;
+
+		private Events(ITransformationObserver observer) {
+			this.observer = observer;
+		}
+
+		@Subscribe
+		private void on(NewFeatureEvent event) {
+			observer.elementAdded(event.getDetails());
+		}
+
+		@Subscribe
+		private void on(OneToNTransformationEvent event) {
+			observer.elementSplit(event.getDetails());
+		}
+
+		@Subscribe
+		private void on(AdditionalConstraintEvent event) {
+			for (int i = 0; i < event.getFactor(); i++) {
+				observer.constraintAdded(event.getDetails());
+			}
+		}
 	}
 
 	public abstract T transformInner(FeatureModel model, String modelName,
@@ -116,13 +126,6 @@ public abstract class AbstractBenchmarkingTransformer<T>
 	public void triggerMuteEvent() {
 		if (Objects.nonNull(bus)) {
 			bus.post(new MuteEvent(Instant.now(), "", this.hashCode()));
-		}
-	}
-
-	private void post(IBenchmarkingEvent<?> event, Level visibility) {
-		if (Objects.nonNull(bus)
-				&& (this.verbosity.compareTo(visibility) >= 0)) {
-			bus.post(event);
 		}
 	}
 

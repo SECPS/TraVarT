@@ -13,6 +13,7 @@
 	<modules>
 		<module>travart-core</module>
 		<module>travart-cli</module>
+		<module>travart-benchmark</module>
 	</modules>
 
 	<properties>
@@ -25,15 +26,18 @@
 		<checkstyle-maven-plugin.version>3.6.0</checkstyle-maven-plugin.version>
 		<checkstyle.version>14.5.0</checkstyle.version>
 		<log4j.version>2.26.1</log4j.version>
-		<auto-service.version>1.1.1</auto-service.version>
 		<!-- The folder with checkstyle.xml and LICENSE. Every module sets its own path. -->
 		<root>${project.basedir}</root>
-		<!-- "mvn exec:java" only starts the command line -->
+		<!-- "mvn exec:java" only starts the command line, from travart-benchmark, which has all commands -->
 		<exec.skip>true</exec.skip>
 	</properties>
 
 	<build>
 		<resources>
+			<resource>
+				<filtering>false</filtering>
+				<directory>src/main/resources</directory>
+			</resource>
 			<resource>
 				<filtering>false</filtering>
 				<directory>src/main/java</directory>
@@ -90,16 +94,10 @@
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>3.16.0</version>
 				<configuration>
+					<proc>none</proc>
 					<compilerArgs>
 						<arg>-Xlint:rawtypes,unchecked</arg>
 					</compilerArgs>
-					<annotationProcessorPaths>
-						<path>
-							<groupId>com.google.auto.service</groupId>
-							<artifactId>auto-service</artifactId>
-							<version>${auto-service.version}</version>
-						</path>
-					</annotationProcessorPaths>
 				</configuration>
 			</plugin>
 			<plugin>

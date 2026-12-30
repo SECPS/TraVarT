@@ -19,32 +19,21 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.function.Supplier;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.slf4j.event.Level;
 
-import com.google.common.base.Stopwatch;
-import com.google.common.eventbus.EventBus;
-
-import at.jku.cps.travart.core.benchmarking.BenchmarkResultsWriter;
-import at.jku.cps.travart.core.benchmarking.IBenchmark;
 import at.jku.cps.travart.core.common.IDeserializer;
 import at.jku.cps.travart.core.common.IModelTransformer.STRATEGY;
 import at.jku.cps.travart.core.common.IPlugin;
@@ -53,14 +42,17 @@ import at.jku.cps.travart.core.exception.TransformationException;
 import at.jku.cps.travart.core.helpers.TraVarTPluginManager;
 import at.jku.cps.travart.core.io.TraVarTFileUtils;
 import at.jku.cps.travart.core.io.UVLDeserializer;
-import at.jku.cps.travart.core.transformation.AbstractBenchmarkingTransformer;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 
 /**
- * `transform` command for transforming variability artifacts. Invokes plugins,
- * sets up benchmarking, etc. Child command of {@link TraVarTCommand}.
+ * `transform` command for transforming variability artifacts. Child command of
+ * {@link TraVarTCommand}.
+ *
+ * Other modules can extend this command. For every file, the methods are called
+ * in this order: {@link #isSkipped}, {@link #read}, {@link #transform} for each
+ * step, and {@link #finish}.
  */
 @Command(name = "transform", version = "0.0.1", description = "Transforms the given variability artifacts into another type.")
 public class TransformCommand implements Callable<Integer> {
@@ -95,14 +87,6 @@ public class TransformCommand implements Callable<Integer> {
 			"--target-type"}, required = true, description = "The mandatory target type of the transformed variability artifacts, as listed by the plugin command.")
 	private String targetType;
 
-	@Option(names = {"-b",
-			"--benchmark"}, split = ",", required = false, description = "Name of the respective benchmarks to use (comma-seperated). A list of available benchmarks are provided by the bench command.")
-	private List<String> benchmarks;
-
-	@Option(names = {"-wb",
-			"--write-benchmarks"}, required = false, description = "Path to file to which the benchmark results should be written in CSV format. This is optional.")
-	private Path benchmarkResultsFile;
-
 	@Option(names = {
 			"--blacklist-file"}, required = false, description = "File with CR-seperated list of file names. Files that match with any of the names from the given file will be ignored/skipped.")
 	private Path blacklistFile;
@@ -118,12 +102,8 @@ public class TransformCommand implements Callable<Integer> {
 	private boolean inPlaceRoundtrip;
 
 	@Option(names = {
-			"--no-serialize"}, description = "Do not serialize after transformation. Especially useful if the plugin used does not have a robust serializer, or only the benchmarking results are relevant.")
+			"--no-serialize"}, description = "Do not serialize after transformation. Especially useful if the plugin used does not have a robust serializer.")
 	private boolean skipSerialization;
-
-	@Option(names = {
-			"--reverse-transformation"}, description = "Reverses transformation directly after, benchmarking only the reverse transformation. Behaviour depends on used strategy and --no-serialize.")
-	private boolean reverseTransformation;
 
 	@Option(names = {
 			"--strict"}, description = "Whether TraVarT should abort if the underlying plugin throws an exception. This is only relevant when multiple models are being transformed.")
@@ -143,7 +123,6 @@ public class TransformCommand implements Callable<Integer> {
 	private SourceReader sourceReader;
 	// Every language transforms one step, from UVL or to UVL
 	private final Deque<TransformationModel.Language<?>> steps = new ArrayDeque<>();
-	private BenchmarkResultsWriter rw;
 
 	@Override
 	public Integer call() throws Exception {
@@ -191,46 +170,72 @@ public class TransformCommand implements Callable<Integer> {
 		// Run transformations
 		LOGGER.debug("Starting transformation of variability artifacts...");
 		try {
+			start();
 			if (Files.isRegularFile(sourcePath)) {
-				return transformSingleFile(sourcePath);
+				return isSkipped(sourcePath) ? -1 : transformSingleFile(sourcePath);
 			}
 			return transformDirectory();
 		} catch (IOException | NotSupportedVariabilityTypeException ex) {
 			LOGGER.error("Error while handling files...");
 			LOGGER.error(ex.toString());
 			throw new TransformationException(ex);
-		} finally {
-			// Need to close ResultsWriter here if it's set
-			if (Objects.nonNull(rw)) {
-				LOGGER.debug(
-						"Used ResultsWriter, closing enclosed FileWriter...");
-				rw.dispose();
-			}
 		}
+	}
+
+	/** Is called once, before the first file. */
+	protected void start() throws IOException {
+	}
+
+	/** Tells whether the models are transformed back to the source language. */
+	protected boolean hasWayBack() {
+		return inPlaceRoundtrip;
+	}
+
+	protected String getTargetType() {
+		return targetType;
+	}
+
+	/** Tells whether a file is left out. */
+	protected boolean isSkipped(Path file) {
+		LOGGER.debug("Is this file blacklisted?");
+		if (Objects.nonNull(blacklistedNames)
+				&& blacklistedNames.contains(file.getFileName().toString())) {
+			System.out.println("Blacklisted file, skipping...");
+			return true;
+		}
+		return false;
+	}
+
+	/** Reads a file. */
+	protected TransformationModel read(Path file)
+			throws IOException, NotSupportedVariabilityTypeException {
+		return sourceReader.read(file);
+	}
+
+	/**
+	 * Transforms a model to UVL, or from UVL to the language.
+	 *
+	 * @param intermediate whether another step follows
+	 */
+	protected TransformationModel transform(TransformationModel model,
+			TransformationModel.Language<?> language, String modelName,
+			boolean intermediate) throws NotSupportedVariabilityTypeException {
+		return model.transform(language, modelName, strategy, intermediate);
+	}
+
+	/** Is called after each file, also if it could not be transformed. */
+	protected void finish(Path file, TransformationResult result)
+			throws IOException {
 	}
 
 	private int initializeTransformations() {
-		if (Objects.nonNull(benchmarks)) {
-			return initializeTransformationsInner(
-					() -> findPlugin(targetType, true),
-					() -> findPlugin(sourceType, true));
-		} else {
-			return initializeTransformationsInner(
-					() -> findPlugin(targetType, false),
-					() -> findPlugin(sourceType, false));
-		}
-	}
-
-	private int initializeTransformationsInner(
-			Supplier<IPlugin<?>> targetTypePluginSupplier,
-			Supplier<IPlugin<?>> sourceTypePluginSupplier) {
 		if (CORE_MODEL_UVL.equalsIgnoreCase(sourceType)) {
 			LOGGER.debug("Detected source type UVL...");
 			UVLDeserializer uvlDeserializer = new UVLDeserializer();
 			deserializer = uvlDeserializer;
 			sourceReader = file -> new TransformationModel.UvlModel(uvlDeserializer.deserializeFromFile(file));
 		} else {
-			var sourceTypePlugin = sourceTypePluginSupplier.get();
+			var sourceTypePlugin = findPlugin(sourceType);
 			if (sourceTypePlugin == null) {
 				LOGGER.error("Could not find plugin for given source type!");
 				return 1;
@@ -246,7 +251,7 @@ public class TransformCommand implements Callable<Integer> {
 		if (CORE_MODEL_UVL.equalsIgnoreCase(targetType)) {
 			LOGGER.debug("Detected target type UVL...");
 		} else {
-			var targetTypePlugin = targetTypePluginSupplier.get();
+			var targetTypePlugin = findPlugin(targetType);
 			if (targetTypePlugin == null) {
 				LOGGER.error("Could not find plugin for given target type!");
 				return 2;
@@ -256,7 +261,7 @@ public class TransformCommand implements Callable<Integer> {
 			steps.add(TransformationModel.Language.of(targetTypePlugin));
 		}
 
-		if (inPlaceRoundtrip || reverseTransformation) {
+		if (hasWayBack()) {
 			// Add return trip to queue
 			steps.addAll(steps.reversed());
 		}
@@ -270,36 +275,16 @@ public class TransformCommand implements Callable<Integer> {
 		return 0;
 	}
 
-	private static IPlugin<?> findPlugin(final String type, boolean benchmarking) {
+	private static IPlugin<?> findPlugin(final String type) {
 		LOGGER.debug("Try to find plugin for type {}...", type);
-		Optional<IPlugin<?>> plugin;
-		if (!benchmarking) {
-			LOGGER.debug(
-					"Non-benchmarking mode: Looking for IPlugin extensions...");
-			plugin = matchPluginName(type,
-					TraVarTPluginManager::getAvailablePlugins);
-		} else {
-			LOGGER.debug("Benchmarking plugins found: {}",
-					TraVarTPluginManager.getBenchmarkingPlugins().size());
-			TraVarTPluginManager.getBenchmarkingPlugins().values()
-					.forEach(e -> LOGGER.debug(
-							"Found benchmarking plugin with name: {}",
-							e.getName()));
-			plugin = matchPluginName(type,
-					TraVarTPluginManager::getBenchmarkingPlugins);
-		}
+		Optional<IPlugin<?>> plugin = TraVarTPluginManager.getAvailablePlugins()
+				.values().stream()
+				.filter(v -> v.getName().equalsIgnoreCase(type)).findFirst();
 		if (plugin.isPresent()) {
 			return plugin.get();
 		}
 		LOGGER.debug("No matching plugin for given type = {} found.", type);
 		return null;
-	}
-
-	// Utility method for deduplicating if-block in findPlugin
-	private static Optional<IPlugin<?>> matchPluginName(final String name,
-			Supplier<Map<String, IPlugin<?>>> supplier) {
-		return supplier.get().values().stream()
-				.filter(v -> v.getName().equalsIgnoreCase(name)).findFirst();
 	}
 
 	private Integer transformDirectory()
@@ -323,6 +308,10 @@ public class TransformCommand implements Callable<Integer> {
 		}
 		LOGGER.debug(String.format("%d files to transform...", files.size()));
 		for (Path file : files) {
+			if (isSkipped(file)) {
+				counter--;
+				continue;
+			}
 			int result = transformSingleFile(file);
 			if (result != 0 && strict) {
 				LOGGER.error(String.format(
@@ -347,301 +336,115 @@ public class TransformCommand implements Callable<Integer> {
 
 	private Integer transformSingleFile(final Path file)
 			throws IOException, NotSupportedVariabilityTypeException {
-		TransformationResult result = TransformationResult.SUCCESS;
-		LOGGER.debug(String.format("Start transforming file %s...",
-				file.getFileName()));
-		EventBus bus = null; // Initialize only if benchmarking is required
-		List<IBenchmark<?>> activated = new ArrayList<>();
+		LOGGER.debug("Start transforming file {}...", file.getFileName());
 
-		if (Objects.nonNull(benchmarks) && benchmarks.size() != 0) {
-			LOGGER.debug(
-					"Benchmarking option non-null ({}), initializing event bus...",
-					benchmarks);
-			// Need to match and activate benchmarks
-			bus = new EventBus();
-			var allBenchmarks = ServiceLoader.load(IBenchmark.class);
-			LOGGER.debug("Number of known benchmarks: "
-					+ allBenchmarks.stream().count());
-			for (IBenchmark<?> benchmark : allBenchmarks) {
-				LOGGER.debug("Checking if " + benchmark.getId()
-						+ " should be activated...");
-				if (benchmarks.contains(benchmark.getId())) {
-					LOGGER.debug("Matched benchmark " + benchmark.getId());
-					benchmark.activateBenchmark(bus);
-					activated.add(benchmark); // Required to read results after
-												// transforming
-				}
-			}
-			activated.sort(Comparator.comparing(IBenchmark::getId));
-			// If ResultsWriter is unset, initialize it
-			if (Objects.isNull(rw) && Objects.nonNull(benchmarkResultsFile)) {
-				rw = new BenchmarkResultsWriter(activated,
-						benchmarkResultsFile);
-			}
-		}
-
-		LOGGER.debug("Attempting to deserizalize " + file.getFileName()
-				+ " with " + deserializer.toString());
-
-		if (Objects.nonNull(blacklistedNames)) {
-			LOGGER.debug("Is this file blacklisted?");
-			if (blacklistedNames.contains(file.getFileName().toString())) {
-				System.out.println("Blacklisted file, skipping...");
-				return -1;
-			}
-		}
-
-		if (Objects.nonNull(rw)) {
-			if (rw.entryAlreadyExists("fileName", file.getFileName().toString(),
-					rw.getResultsFile())) {
-				System.out.println(
-						"Results writeback already has an entry for this file, skipping...");
-				return -1;
-			}
-		}
-
-		Thread timeoutRunner = null;
+		LOGGER.debug("Attempting to deserialize {} with {}", file.getFileName(),
+				deserializer);
 		TransformationModel model;
-		FutureTask<TransformationModel> maybeModel = new FutureTask<>(() -> sourceReader.read(file));
-
-		long deserializationTime;
-
 		try {
-			timeoutRunner = new Thread(maybeModel,
-					"timeout-runner_deserializer");
-			timeoutRunner.setDaemon(true);
-			timeoutRunner.start();
-			Stopwatch deserializerTimer = Stopwatch.createStarted();
-			model = maybeModel.get(timeout, TimeUnit.SECONDS);
-			deserializationTime = TimeUnit.MICROSECONDS
-					.convert(deserializerTimer.stop().elapsed().abs());
+			model = runWithTimeout("deserializer", () -> read(file));
 		} catch (Exception e) {
-			if (strict) {
-				throw new Error(e);
-			} else {
-				System.err.println("Deserializer failed! " + file.getFileName()
-						+ ", unstrict mode -> continue with next model in batch");
-				System.err.println("Deserializer reports: "
-						+ e.getClass().descriptorString() + " with "
-						+ e.getMessage() + ", caused by");
-				e.printStackTrace();
-				result = TransformationResult.FAILED_DESERIALIZATION;
-				if (e instanceof TimeoutException) {
-					LOGGER.debug(
-							"Timeout detected, canceling submitted job...");
-					maybeModel.cancel(true);
-					if (timeoutRunner.isAlive()) {
-						LOGGER.error(
-								"Worker thread is misbehaving, still running despite timeout + interruption!");
-						LOGGER.error(
-								"Cannot ensure correctness of benchmarks due to hung thread! Aborting.");
-						LOGGER.error("Consider using a blacklist.");
-						if (Objects.nonNull(blacklistFile)
-								&& blacklistFile.toFile().exists()) {
-							LOGGER.warn(
-									"Blacklist file was given, adding offending file to blacklist...");
-							Files.write(blacklistFile,
-									List.of(file.getFileName().toString()),
-									StandardCharsets.UTF_8,
-									StandardOpenOption.CREATE,
-									StandardOpenOption.APPEND);
-						}
-					}
-					result = TransformationResult.TIMEOUT_DESERIALIZATION;
-				}
-				insertBenchmarkDud(file.getFileName(), result);
-				return result == TransformationResult.TIMEOUT_DESERIALIZATION
-						? -999
-						: -1;
-			}
+			return fail(file, "Deserializer", e,
+					TransformationResult.FAILED_DESERIALIZATION,
+					TransformationResult.TIMEOUT_DESERIALIZATION);
 		}
 
+		LOGGER.info("Currently scheduled: {} transformation step(s)",
+				steps.size());
 		var transformationIterator = steps.iterator();
-		var transformationIndex = 0;
-		LOGGER.info("Currently scheduled: " + steps.size()
-				+ " transformation step(s)");
 		while (transformationIterator.hasNext()) {
-			transformationIndex++;
 			var language = transformationIterator.next();
-			var transformer = language.transformer();
-			LOGGER.info("Is current step intermediate? "
-					+ transformationIterator.hasNext());
-			if (!Objects.isNull(benchmarks)) {
-				AbstractBenchmarkingTransformer<?> benchmarkingTransformer = (AbstractBenchmarkingTransformer<?>) transformer;
-				if (!reverseTransformation
-						|| transformationIndex >= steps.size()) {
-					LOGGER.info(
-							"This step transformation will be benchmarked!");
-					benchmarkingTransformer.setBus(bus);
-					// FIXME Do not hard-code verbosity level
-					benchmarkingTransformer.setVerbosity(Level.TRACE);
-				} else {
-					LOGGER.info(
-							"This step transformation won't be benchmarked, non-reverse transformation with --reverse-transformation set!");
-				}
-			}
-			FutureTask<TransformationModel> prospectiveModel = null;
-			final var intermediateModel = model;
+			boolean intermediate = transformationIterator.hasNext();
+			LOGGER.info(
+					"Will invoke transformer {} with STRATEGY = {}, intermediate step: {}",
+					language, strategy, intermediate);
+			final var source = model;
 			try {
-				LOGGER.info("Will invoke transformer " + transformer.getClass()
-						+ " with STRATEGY = " + strategy);
 				// UVL is the pivot model: every step is either from UVL or to UVL
-				prospectiveModel = new FutureTask<>(() -> intermediateModel.transform(language,
-						file.getFileName().toString(), strategy, transformationIterator.hasNext()));
-				timeoutRunner = new Thread(prospectiveModel,
-						"timeout-runner_transformation");
-				timeoutRunner.setDaemon(true);
-				timeoutRunner.start();
-				// Consider timeout also during transformation
-				model = prospectiveModel.get(timeout, TimeUnit.SECONDS);
+				model = runWithTimeout("transformation", () -> {
+					TransformationModel result = transform(source, language,
+							file.getFileName().toString(), intermediate);
+					if (LOGGER.isInfoEnabled()) {
+						result.logStatistics(LOGGER);
+					}
+					return result;
+				});
 			} catch (Exception e) {
-				if (strict) {
-					// Do not suppress after catching
-					throw new Error(e);
-				} else {
-					System.err.println("Transformation failed: "
-							+ file.getFileName()
-							+ ", unstrict mode -> continue with next model in batch");
-					System.err.println("Transformer reports: "
-							+ e.getClass().descriptorString() + " with "
-							+ e.getMessage() + ", caused by");
-					e.printStackTrace();
-					result = TransformationResult.FAILED_TRANSFORMATION;
-					if (e instanceof TimeoutException) {
-						LOGGER.debug(
-								"Timeout detected, canceling submitted job...");
-						prospectiveModel.cancel(true);
-						if (timeoutRunner.isAlive()) {
-							LOGGER.error(
-									"Worker thread is misbehaving, still running despite timeout + interruption!");
-							LOGGER.error(
-									"Cannot ensure correctness of benchmarks due to hung thread! Aborting.");
-							LOGGER.error("Consider using a blacklist.");
-							if (Objects.nonNull(blacklistFile)
-									&& blacklistFile.toFile().exists()) {
-								LOGGER.warn(
-										"Blacklist file was given, adding offending file to blacklist...");
-								Files.write(blacklistFile,
-										List.of(file.getFileName().toString()),
-										StandardCharsets.UTF_8,
-										StandardOpenOption.CREATE,
-										StandardOpenOption.APPEND);
-							}
-						}
-						result = TransformationResult.TIMEOUT_TRANSFORMATION;
-					}
-					insertBenchmarkDud(file.getFileName(), result);
-					return result == TransformationResult.TIMEOUT_TRANSFORMATION
-							? -999
-							: -1;
-				}
+				return fail(file, "Transformer", e,
+						TransformationResult.FAILED_TRANSFORMATION,
+						TransformationResult.TIMEOUT_TRANSFORMATION);
 			}
 		}
 
-		// Declare new final model variable (required for executor timeout)
-		final var modelToBeSerialized = model;
-
-		Path newPath = targetPath
-				.resolve(file.getFileName() + modelToBeSerialized.fileExtension());
-
-		LOGGER.debug(String.format("Write transformed file to %s...",
-				newPath.toAbsolutePath()));
-		LOGGER.debug(
-				"Transformation might abort if serializer fails in strict mode!");
-
-		// Reuse deserializer's executor
-		FutureTask<Path> serializedPath = new FutureTask<>(
-				() -> skipSerialization ? null : modelToBeSerialized.write(newPath));
-
-		try {
-			timeoutRunner = new Thread(serializedPath,
-					"timeout-runner_transformation");
-			timeoutRunner.setDaemon(true);
-			timeoutRunner.start();
-			// serializedPath is a dummy future; we don't care about the
-			// returned path
-			serializedPath.get(timeout, TimeUnit.SECONDS);
-		} catch (Exception e) {
-			if (strict) {
-				// Do not suppress after catching
-				throw new Error(e);
-			} else {
-				System.err.println("Serialization failed! " + file.getFileName()
-						+ ", unstrict mode -> continue with next model in batch");
-				System.err.println(
-						"Serializer reports: " + e.getClass().descriptorString()
-								+ " with " + e.getMessage() + ", caused by");
-				e.printStackTrace();
-				result = TransformationResult.FAILED_DESERIALIZATION;
-				if (e instanceof TimeoutException) {
-					LOGGER.debug(
-							"Timeout detected, canceling submitted job...");
-					serializedPath.cancel(true);
-					if (timeoutRunner.isAlive()) {
-						LOGGER.error(
-								"Worker thread is misbehaving, still running despite timeout + interruption!");
-						LOGGER.error(
-								"Cannot ensure correctness of benchmarks due to hung thread! Aborting.");
-						LOGGER.error("Consider using a blacklist.");
-						if (Objects.nonNull(blacklistFile)
-								&& blacklistFile.toFile().exists()) {
-							LOGGER.warn(
-									"Blacklist file was given, adding offending file to blacklist...");
-							Files.write(blacklistFile,
-									List.of(file.getFileName().toString()),
-									StandardCharsets.UTF_8,
-									StandardOpenOption.CREATE,
-									StandardOpenOption.APPEND);
-						}
-					}
-					result = TransformationResult.TIMEOUT_DESERIALIZATION;
-				}
-				insertBenchmarkDud(file.getFileName(), result);
-				return result == TransformationResult.TIMEOUT_DESERIALIZATION
-						? -999
-						: -1;
+		if (!skipSerialization) {
+			final var result = model;
+			Path newPath = targetPath
+					.resolve(file.getFileName() + result.fileExtension());
+			LOGGER.debug("Write transformed file to {}...",
+					newPath.toAbsolutePath());
+			try {
+				runWithTimeout("serializer", () -> result.write(newPath));
+			} catch (Exception e) {
+				return fail(file, "Serializer", e,
+						TransformationResult.FAILED_SERIALIZATION,
+						TransformationResult.TIMEOUT_SERIALIZATION);
 			}
 		}
 
-		for (IBenchmark<?> benchmark : activated) {
-			System.out.println("Benchmark " + benchmark.getId() + " reports: "
-					+ benchmark.getResults().toString());
-		}
-
-		// If ResultsWriter is set, write results to CSV file
-		if (Objects.nonNull(rw)) {
-			Map<String, Object> record = new LinkedHashMap<>();
-			record.put("filePath", file.getFileName());
-			record.put("targetType", targetType);
-			record.put("result", result);
-			record.put("deserializationTime", deserializationTime);
-			for (IBenchmark<?> bench : activated) {
-				for (int i = 0; i < bench.getResultsHeader().size(); i++) {
-					LOGGER.debug("Now writing benchmark result for "
-							+ bench.getId());
-					record.put(bench.getResultsHeader().get(i),
-							bench.getResults().get(i));
-				}
-			}
-			rw.writeResults(record);
-		}
-
+		finish(file, TransformationResult.SUCCESS);
 		return 0;
 	}
 
-	// FIXME Do not duplicate code already used for normal writeback
-	// See code above for more details
-	// Insert dud to writeback csv file if -wb set
-	private void insertBenchmarkDud(Path fileName, TransformationResult result)
-			throws IOException {
-		if (Objects.nonNull(rw)) {
-			LOGGER.debug(String.format(
-					"Writing dud (= blank CSV entry) for %s...", fileName));
-			Map<String, Object> record = new LinkedHashMap<>();
-			record.put("filePath", fileName);
-			record.put("targetType", targetType);
-			record.put("result", result);
-			rw.writeResults(record);
+	/** Runs a task in its own thread, and stops waiting after the timeout. */
+	private <T> T runWithTimeout(String name, Callable<T> task)
+			throws Exception {
+		FutureTask<T> future = new FutureTask<>(task);
+		Thread thread = new Thread(future, "timeout-runner_" + name);
+		thread.setDaemon(true);
+		thread.start();
+		try {
+			return future.get(timeout, TimeUnit.SECONDS);
+		} catch (TimeoutException e) {
+			LOGGER.debug("Timeout detected, canceling submitted job...");
+			future.cancel(true);
+			if (thread.isAlive()) {
+				LOGGER.error(
+						"Worker thread is misbehaving, still running despite timeout + interruption!");
+			}
+			throw e;
 		}
+	}
+
+	/**
+	 * Reports that a file could not be transformed.
+	 *
+	 * @return the result for this file. After a timeout, no other file is
+	 *         transformed, because the thread can still be running.
+	 */
+	private int fail(Path file, String step, Exception e,
+			TransformationResult failed, TransformationResult timedOut)
+			throws IOException {
+		if (strict) {
+			throw new Error(e);
+		}
+		System.err.println(step + " failed! " + file.getFileName()
+				+ ", unstrict mode -> continue with next model in batch");
+		System.err.println(step + " reports: " + e.getClass().descriptorString()
+				+ " with " + e.getMessage() + ", caused by");
+		e.printStackTrace();
+		if (!(e instanceof TimeoutException)) {
+			finish(file, failed);
+			return -1;
+		}
+		LOGGER.error("Consider using a blacklist.");
+		if (Objects.nonNull(blacklistFile) && Files.exists(blacklistFile)) {
+			LOGGER.warn(
+					"Blacklist file was given, adding offending file to blacklist...");
+			Files.write(blacklistFile, List.of(file.getFileName().toString()),
+					StandardCharsets.UTF_8, StandardOpenOption.CREATE,
+					StandardOpenOption.APPEND);
+		}
+		finish(file, timedOut);
+		return -999;
 	}
 }

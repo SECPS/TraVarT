@@ -3,11 +3,15 @@ package at.jku.cps.travart.core.cli;
 import java.io.IOException;
 import java.nio.file.Path;
 
+import org.apache.logging.log4j.Logger;
+
+import at.jku.cps.travart.core.FeatureModelStatistics;
 import at.jku.cps.travart.core.common.IDeserializer;
 import at.jku.cps.travart.core.common.IModelTransformer;
 import at.jku.cps.travart.core.common.IModelTransformer.STRATEGY;
 import at.jku.cps.travart.core.common.IPlugin;
 import at.jku.cps.travart.core.common.ISerializer;
+import at.jku.cps.travart.core.common.IStatistics;
 import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
 import at.jku.cps.travart.core.io.UVLSerializer;
 import de.vill.model.FeatureModel;
@@ -17,7 +21,7 @@ import de.vill.model.FeatureModel;
  * always transformed and written by its own language, so the compiler can check
  * that the types fit.
  */
-sealed interface TransformationModel {
+public sealed interface TransformationModel {
 
 	/**
 	 * Transforms a UVL model to the given language, or a model of the given
@@ -25,6 +29,18 @@ sealed interface TransformationModel {
 	 */
 	TransformationModel transform(Language<?> language, String modelName, STRATEGY strategy, boolean intermediate)
 			throws NotSupportedVariabilityTypeException;
+
+	/**
+	 * Returns the number of elements, for example the number of features, or null
+	 * if the plugin has no statistics.
+	 */
+	Integer size();
+
+	/**
+	 * Logs how many elements this model has, separated by kind. Does nothing if the
+	 * plugin has no statistics.
+	 */
+	void logStatistics(Logger logger);
 
 	/** Returns the extension of a file in the language of this model. */
 	String fileExtension();
@@ -37,10 +53,19 @@ sealed interface TransformationModel {
 	 *
 	 * @param <T> the type of the models
 	 */
-	record Language<T>(IDeserializer<T> deserializer, ISerializer<T> serializer, IModelTransformer<T> transformer) {
+	record Language<T>(IStatistics<T> statistics, IDeserializer<T> deserializer, ISerializer<T> serializer,
+			IModelTransformer<T> transformer) {
 
 		static <T> Language<T> of(IPlugin<T> plugin) {
-			return new Language<>(plugin.getDeserializer(), plugin.getSerializer(), plugin.getTransformer());
+			return new Language<>(statisticsOf(plugin), plugin.getDeserializer(), plugin.getSerializer(), plugin.getTransformer());
+		}
+
+		private static <T> IStatistics<T> statisticsOf(IPlugin<T> plugin) {
+			try {
+				return plugin.getStatistics();
+			} catch (UnsupportedOperationException e) {
+				return null;
+			}
 		}
 
 		TransformationModel read(Path file) throws IOException, NotSupportedVariabilityTypeException {
@@ -69,6 +94,16 @@ sealed interface TransformationModel {
 		}
 
 		@Override
+		public Integer size() {
+			return new FeatureModelStatistics().getVariabilityElementsCount(model);
+		}
+
+		@Override
+		public void logStatistics(Logger logger) {
+			new FeatureModelStatistics().logModelStatistics(logger, model);
+		}
+
+		@Override
 		public String fileExtension() {
 			return new UVLSerializer().getFileExtension();
 		}
@@ -89,6 +124,18 @@ sealed interface TransformationModel {
 				throw new IllegalArgumentException("A model has to be transformed to UVL by its own language");
 			}
 			return new UvlModel(language.transformer().transform(model, modelName, strategy, intermediate));
+		}
+
+		@Override
+		public Integer size() {
+			return language.statistics() == null ? null : language.statistics().getVariabilityElementsCount(model);
+		}
+
+		@Override
+		public void logStatistics(Logger logger) {
+			if (language.statistics() != null) {
+				language.statistics().logModelStatistics(logger, model);
+			}
 		}
 
 		@Override

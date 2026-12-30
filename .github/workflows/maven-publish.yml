@@ -27,7 +27,9 @@ jobs:
       run: mvn -B verify
 
     - name: Attach jars to the release
-      run: gh release upload "$TAG" travart-*/target/*.jar
+      run: |
+        rm travart-*/target/*-tests.jar
+        gh release upload "$TAG" travart-*/target/*.jar
       env:
         GH_TOKEN: ${{ github.token }}
         TAG: ${{ github.event.release.tag_name }}

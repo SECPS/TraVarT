@@ -3,14 +3,17 @@ package at.jku.cps.travart.core.cli;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.apache.logging.log4j.Logger;
 import org.pf4j.Extension;
 
 import at.jku.cps.travart.core.common.Format;
 import at.jku.cps.travart.core.common.IDeserializer;
 import at.jku.cps.travart.core.common.IModelTransformer;
+import at.jku.cps.travart.core.common.IObservableTransformer;
 import at.jku.cps.travart.core.common.IPlugin;
 import at.jku.cps.travart.core.common.ISerializer;
 import at.jku.cps.travart.core.common.IStatistics;
+import at.jku.cps.travart.core.common.ITransformationObserver;
 import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
 import at.jku.cps.travart.core.helpers.TraVarTUtils;
 import at.jku.cps.travart.core.io.UVLDeserializer;
@@ -28,6 +31,12 @@ import de.vill.model.Group.GroupType;
 public class ListPlugin implements IPlugin<ListPlugin.Names> {
 
 	static final String NAME = "List";
+
+	/** How long it takes to count the names, in milliseconds. */
+	public static long countingTime;
+
+	/** Whether the plugin has statistics. */
+	public static boolean hasStatistics = true;
 
 	static final String EXTENSION = ".list";
 
@@ -52,7 +61,10 @@ public class ListPlugin implements IPlugin<ListPlugin.Names> {
 
 	@Override
 	public IStatistics<Names> getStatistics() {
-		throw new UnsupportedOperationException();
+		if (!hasStatistics) {
+			throw new UnsupportedOperationException("Not implemented");
+		}
+		return new Statistics();
 	}
 
 	@Override
@@ -80,7 +92,38 @@ public class ListPlugin implements IPlugin<ListPlugin.Names> {
 		return List.of(EXTENSION);
 	}
 
-	static class Transformer implements IModelTransformer<Names> {
+	static class Statistics implements IStatistics<Names> {
+
+		@Override
+		public int getVariabilityElementsCount(Names model) {
+			try {
+				Thread.sleep(countingTime);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			}
+			return model.names().size();
+		}
+
+		@Override
+		public int getConstraintsCount(Names model) {
+			return 0;
+		}
+
+		@Override
+		public void logModelStatistics(Logger logger, Names model) {
+			logger.info("#Names: {}", model.names().size());
+		}
+	}
+
+	/** Reports every name as a new element, and the root as split. */
+	static class Transformer implements IModelTransformer<Names>, IObservableTransformer {
+
+		private ITransformationObserver observer;
+
+		@Override
+		public void setObserver(ITransformationObserver observer) {
+			this.observer = observer;
+		}
 
 		@Override
 		public FeatureModel transform(Names model, String modelName, STRATEGY level, boolean intermediate)
@@ -92,8 +135,14 @@ public class ListPlugin implements IPlugin<ListPlugin.Names> {
 
 		@Override
 		public Names transform(FeatureModel model, String modelName, STRATEGY level, boolean intermediate) {
-			return new Names(TraVarTUtils.getChildren(model.getRootFeature(), GroupType.OPTIONAL).stream()
-					.map(Feature::getFeatureName).sorted().toList());
+			List<String> names = TraVarTUtils.getChildren(model.getRootFeature(), GroupType.OPTIONAL).stream()
+					.map(Feature::getFeatureName).sorted().toList();
+			if (observer != null) {
+				names.forEach(observer::elementAdded);
+				observer.elementSplit(model.getRootFeature().getFeatureName());
+				observer.constraintAdded(model.getRootFeature().getFeatureName());
+			}
+			return new Names(names);
 		}
 	}
 

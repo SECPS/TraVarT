@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.apache.logging.log4j.Level;
@@ -118,6 +119,21 @@ class TransformCommandTest {
 	}
 
 	@Test
+	void skippedFileDoesNotStopTheFolder() throws IOException {
+		write("a.list", LIST);
+		write("m.list", LIST + "C\n");
+		Path blacklist = Files.writeString(folder.resolve("blacklist.txt"), "a.list\n");
+		assertEquals(0, transform(source, "List", "UVL", "--blacklist-file", blacklist.toString(), "--strict"));
+		assertEquals(List.of("m.list.uvl"), filesIn(target));
+	}
+
+	@Test
+	void benchmarksAreNotPartOfThisModule() throws IOException {
+		assertEquals(2, transform(write("m.list", LIST), "List", "UVL", "--benchmark", "modelSize"));
+		assertEquals(Set.of("transform", "plugin", "help"), TraVarTCommand.createCommandLine().getSubcommands().keySet());
+	}
+
+	@Test
 	void logMessagesContainTheValues() throws IOException {
 		List<String> messages = new ArrayList<>();
 		AbstractAppender appender = new AbstractAppender("test", null, null, true, Property.EMPTY_ARRAY) {
@@ -142,7 +158,7 @@ class TransformCommandTest {
 		}
 		assertTrue(messages.containsAll(List.of("Reading blacklist file: " + folder.resolve("blacklist.txt"),
 				"Blacklisted 1 files!", "Try to find plugin for type List...", "Detected source type List...",
-				"Detected target type List...", "Scheduled transformation order: [Transformer]",
+				"Detected target type List...", "#Features: 3", "#Names: 2", "Scheduled transformation order: [Transformer]",
 				"No matching plugin for given type = Unknown found.")),
 				messages.toString());
 		assertFalse(messages.stream().anyMatch(m -> m.contains("%s") || m.contains("%d") || m.contains("{}")),

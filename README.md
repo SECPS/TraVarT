@@ -12,10 +12,11 @@ New to TraVarT? [TraVarT-Example](https://github.com/transforming-variability-ar
 
 ## Modules
 
-This repository contains two modules. The plugins are in their own repositories.
+This repository contains three modules. The plugins are in their own repositories.
 
 ```mermaid
 flowchart TB
+    BENCH["<b>travart-benchmark</b><br/>measures transformations"] --> CLI
     CLI["<b>travart-cli</b><br/>command line"] --> CORE
     APP["Your Java<br/>program"] --> CORE
     K["Plugin<br/>Kconfig"] --> CORE
@@ -24,7 +25,7 @@ flowchart TB
     CORE["<b>travart-core</b><br/>UVL, interfaces for the plugins, optimizer, statistics"]
     classDef here fill:#cfe8fc,stroke:#1f6feb,color:#0b2545
     classDef other fill:#f0f0f0,stroke:#8c8c8c,color:#222222
-    class CLI,CORE here
+    class BENCH,CLI,CORE here
     class APP,K,F,D other
 ```
 
@@ -34,6 +35,7 @@ Blue: in this repository. An arrow means "depends on". `travart-core` knows neit
 |------|-------|------|
 |`travart-core`|Reads and writes UVL, contains the interfaces for the plugins, and finds the plugins|in a Java program, or to write a plugin|
 |`travart-cli`|The command line. It brings `travart-core` with it|to transform files without writing code|
+|`travart-benchmark`|Adds the command `benchmark` to the command line. It brings `travart-cli` with it|to measure how long transformations take|
 
 |Plugin|Repository|
 |------|----------|
@@ -52,7 +54,7 @@ All packages start with `at.jku.cps.travart.core`:
 |`helpers`|Finds the plugins (`TraVarTPluginManager`), and helps with features and constraints (`TraVarTUtils`)|
 |`optimize`|Removes constraints that are not needed, see [Optimizing Models](#optimizing-models)|
 |`verify`|Checks UVL models|
-|`benchmarking`, `transformation`|Measures transformations|
+|`benchmarking`, `transformation`|Old classes to measure transformations. They are removed when all plugins use `IObservableTransformer`|
 
 ## Build
 
@@ -62,7 +64,7 @@ You need Maven and JDK 21 or newer. In the main folder,
 mvn install
 ```
 
-builds both modules, runs the tests, and installs the modules in the local Maven repository. The plugins need this, because TraVarT is not on Maven Central. Both modules always have the same version.
+builds all modules, runs the tests, and installs the modules in the local Maven repository. The plugins need this, because TraVarT is not on Maven Central. All modules always have the same version.
 
 ## Use TraVarT in Java
 
@@ -105,7 +107,8 @@ A plugin depends on `travart-core` only, and adds one language:
 2. Implement `IDeserializer` and `ISerializer`, which read and write the models.
 3. Implement `IModelTransformer`, which transforms the models to UVL and back, for both strategies.
 4. Implement `IPlugin`, which returns the three classes, and annotate it with `@Extension`, so that the command line finds it.
-5. Build a jar that contains the libraries of the plugin, but not `travart-core`. The manifest needs the entries `Plugin-Id`, `Plugin-Version` and `Plugin-Class`.
+5. Optional: implement `IObservableTransformer`, and tell the observer about new elements, split elements and additional constraints. The command `benchmark` counts them.
+6. Build a jar that contains the libraries of the plugin, but not `travart-core`. The manifest needs the entries `Plugin-Id`, `Plugin-Version` and `Plugin-Class`.
 
 The [Kconfig plugin](https://github.com/transforming-variability-artifacts/TraVarT-Kconfig-Language) is a complete example, including the `pom.xml` that builds the jar.
 
@@ -114,29 +117,52 @@ The [Kconfig plugin](https://github.com/transforming-variability-artifacts/TraVa
 To get started, copy over TraVarT plugins (as JAR archives) into the `plugins` folder in this repository (if this folder does not
 exist, create it, the path should be ignored by Git).
 
-The command-line interface provides three subcommands: `plugin`, `benchmark` and `transform`. An exhaustive list of possible
+The command-line interface provides the subcommands `plugin` and `transform`, and `benchmark` if the module `travart-benchmark` is there. An exhaustive list of possible
 options and flags for individual subcommands can be viewed by invoking the respective subcommand as a sub-subcommand of `help` i.e., `help plugin`.
 If you want to start TraVarT directly off this repository (and not over a compiled JAR file independent from the repository), invoke
-the Maven execution plugin over `mvn install` and then `mvn exec:java`, both in the main folder. You can provide command-line arguments while using `exec:java` with `-Dexec.args`.
+the Maven execution plugin over `mvn install` and then `mvn exec:java`, both in the main folder. You can provide command-line arguments while using `exec:java` with `-Dexec.args`. All subcommands are available there.
 
 For clarity, we will shortly introduce the subcommands here:
 
 - `plugin`: This subcommand lists currently detected plugins. There are no flags or sub-subcommands of this subcommand.
-- `benchmark`: This subcommand lists currently known benchmarks. There are no flags or sub-subcommands of this subcommand.
 - `transform`: This subcommand allows invocation of installed plugins to transform models. It has four mandatory parameters and several optional flags:
     - First command-line parameter should be the path to the source model (model to be transformed).
     - Second command-line parameter should be the path to the target model (this will be created by the end of the transformation).
     - Two mandatory flags are `-st` and `-tt` (or respectively `--source-type` and `--target-type`). These should correspond to the source and target model types, else transformation is not possible.
-    - The flag `--benchmark` can be used to activate any number of benchmarks during transformation. The argument to this option should be comma-seperated list of benchmark names, as shown over the `benchmark` subcommand.
-    - The flag `--write-benchmarks` can be used to write benchmark results automatically into some given file. The given file will be concatenated, the output format is CSV.
     - The flag `--blacklist-file` can be used to include some blacklist file while transforming. Blacklisted models (matching by name) won't be transformed.
     - The flag `--strategy` can be used to enforce a certain transformation strategy. By default, TraVarT attempts an one-way transformation. The two possible values here are `ONE_WAY` or `ROUNDTRIP`.
     - The flag `--inplace-roundtrip` can be used alongside `--strategy=ROUNDTRIP`. In-place roundtrip transformation means that the forward transformation is immediately followed by a reverse transformation; i.e. the resulting model is in source type.
-    - The flag `--no-serialize` can be used to skip serialization after transformation. This is especially useful if the user is only interested in benchmarking results. When serialization is skipped, the target model is not persisted.
+    - The flag `--no-serialize` can be used to skip serialization after transformation. When serialization is skipped, the target model is not persisted.
     - The flag `--strict` can be used when working in batch mode (source path is a folder with multiple models). If in strict mode, transformation is aborted after the first timeout/transformation failure.
     - As just mentioned, TraVarT has a default transformation timeout; this is 5 seconds by default. It can be optionally changed to some arbitrary number of seconds over the `--timeout` option.
 
+- `benchmark`: This subcommand transforms models like `transform`, with the same parameters and flags, and measures the transformations. See [Measuring Transformations](#measuring-transformations).
+
 All subcommands also support the `--verbose` flag.
+
+## Measuring Transformations
+
+```
+travart benchmark models/ results/ -st UVL -tt Kconfig --write-benchmarks times.csv
+```
+
+transforms all models in the folder, and writes one line for each model into `times.csv`. In addition to the flags of `transform`, there are:
+
+|Flag|Meaning|
+|----|-------|
+|`--benchmark`|What is measured, separated by commas. Everything if not given|
+|`--write-benchmarks`|The CSV file for the results. If it exists, the results are added at the end, and models that are already in it are skipped|
+|`--reverse-transformation`|Transforms the models back directly, and measures only the way back|
+
+|Benchmark|Columns in the file|
+|---------|-------------------|
+|`complexity`|`complexity`: how often a plugin needs several elements for one element, or an additional constraint. Only the Kconfig plugin reports this|
+|`modelSize`|`initialSize` and `finalSize`: the number of elements before and after the transformation. `expectedDiff`: the new elements that the plugin reports, only for Kconfig|
+|`transformationTime`|`transformationTime`: in microseconds, without reading, counting and writing. If a model is transformed in two steps, e.g., from Kconfig to DOPLER, it is the time of both|
+
+The file also contains the name of the model, the target language, the result, and the time to read the model (`deserializationTime`, in microseconds). The first transformations are slower, because Java has just started. The flag `--verbose` also makes them slower.
+
+To add your own benchmark, implement `IBenchmark` and register it in `META-INF/services/at.jku.cps.travart.core.benchmarking.IBenchmark`.
 
 ## Optimizing Models
 
