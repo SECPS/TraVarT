@@ -186,4 +186,11 @@ The strategy `UNIT_OF_VARIABILITY` removes features that can never be selected, 
 - Models without a valid configuration, with imports, or with features that have a cardinality are not changed.
 - The larger the model, the longer it takes: about 2 seconds for 1,400 features and 1,000 constraints, about 30 seconds for a Linux model with 6,500 features and 3,500 constraints, and about 50 seconds for an automotive model with 18,600 features.
 
-More regarding the architecture of TraVarT and related tools can be found in the publications regarding TraVarT.
+## Publications
+Start with the first one. If you use TraVarT in your work, please cite it.
+
+1. **The approach:** K. Feichtinger, J. Stöbich, D. Romano, R. Rabiser: [TRAVART: An Approach for Transforming Variability Models](https://doi.org/10.1145/3442391.3442400), VaMoS 2021
+2. **What can get lost in a roundtrip:** K. Feichtinger, C. Sundermann, T. Thüm, R. Rabiser: [It's Your Loss: Classifying Information Loss During Variability Model Roundtrip Transformations](https://doi.org/10.1145/3546932.3546990), SPLC 2022
+3. **The language in the middle:** D. Benavides, C. Sundermann, K. Feichtinger, J. A. Galindo, R. Rabiser, T. Thüm: [UVL: Feature Modelling with the Universal Variability Language](https://doi.org/10.1016/j.jss.2024.112326), Journal of Systems and Software, 2025
+4. **When transformations are useful, and what they need:** K. Feichtinger, R. Rabiser: [Towards Transforming Variability Models: Usage Scenarios, Required Capabilities and Challenges](https://doi.org/10.1145/3382026.3425768), SPLC 2020
+5. **The first idea:** K. Feichtinger, R. Rabiser: [Variability Model Transformations: Towards Unifying Variability Modeling](https://doi.org/10.1109/SEAA51224.2020.00037), SEAA 2020
