@@ -1,7 +1,115 @@
-# TraVarT: Core library
+# TraVarT
 
-This repository contains the TraVarT core module which can be extended with plugins. The core module itself only provides support
-for UVL models, which is the pivot metamodel. Additionally, the core module has a CLI to invoke transformations, list benchmarks etc.
+TraVarT transforms variability models from one language to another. The Universal Variability Language ([UVL](https://universal-variability-language.github.io/)) is always in the middle: a model is first transformed to UVL, and then to the target language. UVL is part of TraVarT, every other language is added by a plugin.
+
+```mermaid
+flowchart LR
+    S["Model in language A"] -->|"plugin A"| U(("UVL"))
+    U -->|"plugin B"| T["Model in language B"]
+```
+
+New to TraVarT? [TraVarT-Example](https://github.com/transforming-variability-artifacts/TraVarT-Example) shows the command line and small Java programs with all plugins.
+
+## Modules
+
+This repository contains two modules. The plugins are in their own repositories.
+
+```mermaid
+flowchart TB
+    CLI["<b>travart-cli</b><br/>command line"] --> CORE
+    APP["Your Java<br/>program"] --> CORE
+    K["Plugin<br/>Kconfig"] --> CORE
+    F["Plugin<br/>FeatureIDE"] --> CORE
+    D["Plugin<br/>DOPLER"] --> CORE
+    CORE["<b>travart-core</b><br/>UVL, interfaces for the plugins, optimizer, statistics"]
+    classDef here fill:#cfe8fc,stroke:#1f6feb,color:#0b2545
+    classDef other fill:#f0f0f0,stroke:#8c8c8c,color:#222222
+    class CLI,CORE here
+    class APP,K,F,D other
+```
+
+Blue: in this repository. An arrow means "depends on". `travart-core` knows neither the command line nor the plugins. The command line finds the plugins when it starts, a Java program adds the ones that it needs as Maven dependencies.
+
+|Module|Content|Use it|
+|------|-------|------|
+|`travart-core`|Reads and writes UVL, contains the interfaces for the plugins, and finds the plugins|in a Java program, or to write a plugin|
+|`travart-cli`|The command line. It brings `travart-core` with it|to transform files without writing code|
+
+|Plugin|Repository|
+|------|----------|
+|Kconfig|[TraVarT-Kconfig-Language](https://github.com/transforming-variability-artifacts/TraVarT-Kconfig-Language)|
+|FeatureIDE|[TraVarT-FeatureIDEPlugin](https://github.com/transforming-variability-artifacts/TraVarT-FeatureIDEPlugin)|
+|DOPLER|[TraVarT-DOPLERPlugin](https://github.com/transforming-variability-artifacts/TraVarT-DOPLERPlugin)|
+
+### Inside `travart-core`
+
+All packages start with `at.jku.cps.travart.core`:
+
+|Package|Content|
+|-------|-------|
+|`common`|The interfaces: `IPlugin` and `ILanguage` for a language, `IDeserializer` to read, `ISerializer` to write, `IModelTransformer` to transform|
+|`basic`, `io`, `printer`|UVL as a language: reading, writing and printing|
+|`helpers`|Finds the plugins (`TraVarTPluginManager`), and helps with features and constraints (`TraVarTUtils`)|
+|`optimize`|Removes constraints that are not needed, see [Optimizing Models](#optimizing-models)|
+|`verify`|Checks UVL models|
+|`benchmarking`, `transformation`|Measures transformations|
+
+## Build
+
+You need Maven and JDK 21 or newer. In the main folder,
+
+```
+mvn install
+```
+
+builds both modules, runs the tests, and installs the modules in the local Maven repository. The plugins need this, because TraVarT is not on Maven Central. Both modules always have the same version.
+
+## Use TraVarT in Java
+
+Add `travart-core` and the plugins that you need:
+
+```xml
+<dependency>
+    <groupId>at.jku.cps</groupId>
+    <artifactId>travart-core</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+</dependency>
+<dependency>
+    <groupId>org.pf4j</groupId>
+    <artifactId>pf4j</artifactId>
+    <version>3.16.1</version>
+</dependency>
+<dependency>
+    <groupId>de.kit.kastel</groupId>
+    <artifactId>TraVarT-kconfig</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+</dependency>
+```
+
+`pf4j` is needed because the plugins implement an interface of this library. This transforms a UVL file to Kconfig:
+
+```java
+KconfigPluginImpl kconfig = new KconfigPluginImpl();
+FeatureModel uvl = new UVL().getDeserializer().deserializeFromFile(Path.of("car.uvl"));
+KconfigModel model = kconfig.getTransformer().transform(uvl, "car", STRATEGY.ONE_WAY, false);
+kconfig.getSerializer().serializeToFile(model, Path.of("car.Kconfig"));
+```
+
+There are two strategies. The result of `ONE_WAY` is used on its own, it is not intended to be transformed back. `ROUNDTRIP` stores additional information in the result, so that it can be transformed back.
+
+## Write a Plugin
+
+A plugin depends on `travart-core` only, and adds one language:
+
+1. Write a class for the models of the language, if there is no library for it.
+2. Implement `IDeserializer` and `ISerializer`, which read and write the models.
+3. Implement `IModelTransformer`, which transforms the models to UVL and back, for both strategies.
+4. Implement `IPlugin`, which returns the three classes, and annotate it with `@Extension`, so that the command line finds it.
+5. Build a jar that contains the libraries of the plugin, but not `travart-core`. The manifest needs the entries `Plugin-Id`, `Plugin-Version` and `Plugin-Class`.
+
+The [Kconfig plugin](https://github.com/transforming-variability-artifacts/TraVarT-Kconfig-Language) is a complete example, including the `pom.xml` that builds the jar.
+
+## Command Line
 
 To get started, copy over TraVarT plugins (as JAR archives) into the `plugins` folder in this repository (if this folder does not
 exist, create it, the path should be ignored by Git).
@@ -9,7 +117,7 @@ exist, create it, the path should be ignored by Git).
 The command-line interface provides three subcommands: `plugin`, `benchmark` and `transform`. An exhaustive list of possible
 options and flags for individual subcommands can be viewed by invoking the respective subcommand as a sub-subcommand of `help` i.e., `help plugin`.
 If you want to start TraVarT directly off this repository (and not over a compiled JAR file independent from the repository), invoke
-the Maven exection plugin over `mvn exec:java`. You can provide command-line arguments while using `exec:java` with `-Dexec.args`.
+the Maven execution plugin over `mvn install` and then `mvn exec:java`, both in the main folder. You can provide command-line arguments while using `exec:java` with `-Dexec.args`.
 
 For clarity, we will shortly introduce the subcommands here:
 
@@ -22,7 +130,7 @@ For clarity, we will shortly introduce the subcommands here:
     - The flag `--benchmark` can be used to activate any number of benchmarks during transformation. The argument to this option should be comma-seperated list of benchmark names, as shown over the `benchmark` subcommand.
     - The flag `--write-benchmarks` can be used to write benchmark results automatically into some given file. The given file will be concatenated, the output format is CSV.
     - The flag `--blacklist-file` can be used to include some blacklist file while transforming. Blacklisted models (matching by name) won't be transformed.
-    - The flag `--strategy` can be used to enforce a certain transformation strategy. By default, TraVarT attempts an one-way transformation. The two possible values here are `ONE\_WAY` or `ROUNDTRIP`.
+    - The flag `--strategy` can be used to enforce a certain transformation strategy. By default, TraVarT attempts an one-way transformation. The two possible values here are `ONE_WAY` or `ROUNDTRIP`.
     - The flag `--inplace-roundtrip` can be used alongside `--strategy=ROUNDTRIP`. In-place roundtrip transformation means that the forward transformation is immediately followed by a reverse transformation; i.e. the resulting model is in source type.
     - The flag `--no-serialize` can be used to skip serialization after transformation. This is especially useful if the user is only interested in benchmarking results. When serialization is skipped, the target model is not persisted.
     - The flag `--strict` can be used when working in batch mode (source path is a folder with multiple models). If in strict mode, transformation is aborted after the first timeout/transformation failure.
@@ -30,7 +138,7 @@ For clarity, we will shortly introduce the subcommands here:
 
 All subcommands also support the `--verbose` flag.
 
-## Optimizing models
+## Optimizing Models
 
 A transformation can add constraints that only repeat what the feature tree already says. So that the transformations stay fast, such constraints are removed in a separate step, the `DefaultCoreModelOptimizer`:
 

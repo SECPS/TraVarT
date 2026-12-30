@@ -1,7 +1,7 @@
-# Builds TraVarT when a GitHub release is created and attaches the jar to that release.
+# Builds TraVarT when a GitHub release is created and attaches the jars to that release.
 # Nothing is deployed to a Maven repository yet, because pom.xml skips the deploy step.
 
-name: Release jar
+name: Release jars
 
 on:
   release:
@@ -26,8 +26,8 @@ jobs:
     - name: Build and verify with Maven
       run: mvn -B verify
 
-    - name: Attach jar to the release
-      run: gh release upload "$TAG" target/*.jar
+    - name: Attach jars to the release
+      run: gh release upload "$TAG" travart-*/target/*.jar
       env:
         GH_TOKEN: ${{ github.token }}
         TAG: ${{ github.event.release.tag_name }}

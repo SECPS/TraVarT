@@ -4,9 +4,19 @@
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>at.jku.cps</groupId>
-	<artifactId>travart-core</artifactId>
+	<artifactId>travart</artifactId>
 	<version>0.1.0-SNAPSHOT</version>
+	<packaging>pom</packaging>
+	<name>TraVarT</name>
+	<description>Transforms variability models. This project only holds the modules together</description>
+
+	<modules>
+		<module>travart-core</module>
+		<module>travart-cli</module>
+	</modules>
+
 	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.source>21</maven.compiler.source>
 		<maven.compiler.target>21</maven.compiler.target>
 		<javadoc.disabled>true</javadoc.disabled>
@@ -16,74 +26,11 @@
 		<checkstyle.version>14.5.0</checkstyle.version>
 		<log4j.version>2.26.1</log4j.version>
 		<auto-service.version>1.1.1</auto-service.version>
+		<!-- The folder with checkstyle.xml and LICENSE. Every module sets its own path. -->
+		<root>${project.basedir}</root>
+		<!-- "mvn exec:java" only starts the command line -->
+		<exec.skip>true</exec.skip>
 	</properties>
-
-	<dependencies>
-		<dependency>
-			<groupId>org.pf4j</groupId>
-			<artifactId>pf4j</artifactId>
-			<version>3.16.1</version>
-			<scope>provided</scope>
-		</dependency>
-		<dependency>
-			<groupId>io.github.universal-variability-language</groupId>
-			<artifactId>fm-metamodel</artifactId>
-			<version>1.1.1</version>
-		</dependency>
-		<dependency>
-			<groupId>org.logicng</groupId>
-			<artifactId>logicng-j11</artifactId>
-			<version>2.4.3</version>
-		</dependency>
-		<dependency>
-			<groupId>info.picocli</groupId>
-			<artifactId>picocli</artifactId>
-			<version>4.7.7</version>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.commons</groupId>
-			<artifactId>commons-csv</artifactId>
-			<version>1.14.1</version>
-		</dependency>
-		<!-- Guava should be included through AutoService, but because we use it directly, it's added explicitly here -->
-		<dependency>
-			<groupId>com.google.guava</groupId>
-			<artifactId>guava</artifactId>
-			<version>33.8.0-jre</version>
-		</dependency>
-		<dependency>
-			<groupId>com.google.auto.service</groupId>
-			<artifactId>auto-service</artifactId>
-			<version>${auto-service.version}</version>
-			<optional>true</optional>
-		</dependency>
-		<dependency>
-			<groupId>com.google.auto.service</groupId>
-			<artifactId>auto-service-annotations</artifactId>
-			<version>${auto-service.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.logging.log4j</groupId>
-			<artifactId>log4j-core</artifactId>
-			<version>${log4j.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.logging.log4j</groupId>
-			<artifactId>log4j-api</artifactId>
-			<version>${log4j.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.logging.log4j</groupId>
-			<artifactId>log4j-slf4j2-impl</artifactId>
-			<version>${log4j.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter</artifactId>
-			<version>6.1.3</version>
-			<scope>test</scope>
-		</dependency>
-	</dependencies>
 
 	<build>
 		<resources>
@@ -96,7 +43,7 @@
 			</resource>
 			<resource>
 				<filtering>false</filtering>
-				<directory>.</directory>
+				<directory>${root}</directory>
 				<includes>
 					<include>LICENSE</include>
 				</includes>
@@ -109,7 +56,9 @@
 				<version>3.7.0</version>
 			</plugin>
 			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-deploy-plugin</artifactId>
+				<version>3.1.1</version>
 				<configuration>
 					<skip>true</skip>
 				</configuration>
@@ -126,7 +75,7 @@
 					</dependency>
 				</dependencies>
 				<configuration>
-					<configLocation>${project.basedir}/checkstyle.xml</configLocation>
+					<configLocation>${root}/checkstyle.xml</configLocation>
 				</configuration>
 				<executions>
 					<execution>
@@ -137,7 +86,9 @@
 				</executions>
 			</plugin>
 			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
+				<version>3.16.0</version>
 				<configuration>
 					<compilerArgs>
 						<arg>-Xlint:rawtypes,unchecked</arg>
@@ -152,27 +103,10 @@
 				</configuration>
 			</plugin>
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-jar-plugin</artifactId>
-				<configuration>
-					<archive>
-						<manifest>
-							<addClasspath>true</addClasspath>
-							<mainClass>at.jku.cps.travart.core.cli.TraVarTCommand</mainClass>
-						</manifest>
-					</archive>
-				</configuration>
-			</plugin>
-			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>exec-maven-plugin</artifactId>
 				<version>3.8.0</version>
-				<configuration>
-					<mainClass>at.jku.cps.travart.core.cli.TraVarTCommand</mainClass>
-					<classpathScope>compile</classpathScope>
-				</configuration>
 			</plugin>
-
 		</plugins>
 	</build>
 </project>
