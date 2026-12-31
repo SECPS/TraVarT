@@ -27,7 +27,7 @@
 		<deploy.disabled>true</deploy.disabled>
 		<source.disabled>true</source.disabled>
 		<checkstyle-maven-plugin.version>3.6.0</checkstyle-maven-plugin.version>
-		<checkstyle.version>14.5.0</checkstyle.version>
+		<checkstyle.version>14.6.0</checkstyle.version>
 		<log4j.version>2.26.1</log4j.version>
 		<!-- The folder with checkstyle.xml and LICENSE. Every module sets its own path. -->
 		<root>${project.basedir}</root>
