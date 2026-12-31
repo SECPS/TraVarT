@@ -49,7 +49,7 @@ Only `travart-core` is always needed. The measurement and the optimizer are opti
 
 ## Build
 
-You need Maven and JDK 21 or newer. In the main folder,
+You need Maven and JDK 25 or newer. In the main folder,
 
 ```
 mvn install
