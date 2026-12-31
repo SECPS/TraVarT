@@ -61,7 +61,16 @@
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>exec-maven-plugin</artifactId>
+				<!-- "mvn exec:java" has the commands of all modules. The module itself does not need the optimizer -->
+				<dependencies>
+					<dependency>
+						<groupId>at.jku.cps</groupId>
+						<artifactId>travart-optimizer-cli</artifactId>
+						<version>${project.version}</version>
+					</dependency>
+				</dependencies>
 				<configuration>
+					<includePluginDependencies>true</includePluginDependencies>
 					<mainClass>at.jku.cps.travart.core.cli.TraVarTCommand</mainClass>
 				</configuration>
 			</plugin>

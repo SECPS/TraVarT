@@ -21,6 +21,7 @@ In the following, `travart` stands for this call or for `travart.sh` of the exam
 |`plugin`|Lists the plugins that were found, with the name of their language|
 |`transform`|Transforms a model, or all models in a folder|
 |`measure`|Does the same, and measures the transformations, see [Measurement.md](Measurement.md). Only available with the module `travart-measurement-cli`|
+|`optimize`|Makes UVL models smaller, see [Optimizer.md](Optimizer.md). Only available with the module `travart-optimizer-cli`|
 |`help`|Explains a command, e.g., `help transform`|
 
 If something cannot be transformed, there is a warning, e.g., `WARN  FeatureIDE cannot store the attributes [cost], they are lost`. Warnings and errors are written to the error output. The option `-v` or `--verbose` shows everything that happens. It works with every command.

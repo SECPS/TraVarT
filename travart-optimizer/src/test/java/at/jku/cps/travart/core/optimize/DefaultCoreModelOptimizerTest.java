@@ -14,6 +14,7 @@ package at.jku.cps.travart.core.optimize;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -99,6 +100,25 @@ class DefaultCoreModelOptimizerTest {
 		DefaultCoreModelOptimizer.getInstance().optimize(model, STRATEGY.UNIT_OF_VARIABILITY);
 		assertEquals(parse(after).toString(), model.toString());
 		assertEquals(parse(after).getFeatureMap().keySet(), model.getFeatureMap().keySet());
+	}
+
+	@Test
+	void createsAnOrGroupForAConstraintWithAnImplication() throws Exception {
+		final FeatureModel model = new UVLDeserializer().deserialize("""
+				features
+				    Root
+				        mandatory
+				            A
+				        optional
+				            B
+				            C
+				constraints
+				    A => B | C
+				""", UVLSerializer.UVL_FORMAT);
+		DefaultCoreModelOptimizer.getInstance().optimize(model, STRATEGY.CONSTRAINT);
+		assertEquals(List.of(), model.getOwnConstraints());
+		assertTrue(TraVarTUtils.isInGroup(TraVarTUtils.getFeature(model, "C"),
+				Group.GroupType.OR));
 	}
 
 	/** The features below it are removed too. After that, fewer constraints are needed. */

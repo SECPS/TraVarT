@@ -12,9 +12,9 @@ New to TraVarT? [TraVarT-Example](https://github.com/transforming-variability-ar
 
 ## Modules
 
-This repository contains four modules. The plugins are in their own repositories.
+This repository contains six modules. The plugins are in their own repositories.
 
-![The plugins transform the variability artifacts to the pivot model UVL in travart-core and back. The command line and the measurement use travart-core.](docs/images/modules.svg)
+![The plugins transform the variability artifacts to the pivot model UVL in travart-core and back. The command line, the measurement and the optimizer use travart-core.](docs/images/modules.svg)
 
 The plugins read and write the variability artifacts, and transform them to the pivot model and back. `travart-core` knows neither the command line nor the plugins. The command line finds the plugins when it starts, a Java program adds the ones that it needs as Maven dependencies.
 
@@ -23,7 +23,11 @@ The plugins read and write the variability artifacts, and transform them to the 
 |`travart-core`|Reads and writes UVL, contains the interfaces for the plugins, and finds the plugins|in a Java program, or to write a plugin|
 |`travart-cli`|The command line. It brings `travart-core` with it|to transform files without writing code|
 |`travart-measurement`|Measures transformations. It does not need the command line|to measure in a Java program|
-|`travart-measurement-cli`|The command line with the additional command `measure`. It brings the three other modules with it|to measure many models on the command line|
+|`travart-measurement-cli`|The command line with the additional command `measure`. It brings `travart-cli` and `travart-measurement` with it|to measure many models on the command line|
+|`travart-optimizer`|Makes UVL models smaller, for example after a transformation. It does not need the command line|to optimize in a Java program|
+|`travart-optimizer-cli`|The command line with the additional command `optimize`. It brings `travart-cli` and `travart-optimizer` with it|to optimize UVL files|
+
+Only `travart-core` is always needed. The measurement and the optimizer are optional, no transformation uses them.
 
 |Plugin|Repository|
 |------|----------|
@@ -41,7 +45,7 @@ The plugins read and write the variability artifacts, and transform them to the 
 |use TraVarT in a Java program|[Use TraVarT in Java](#use-travart-in-java)|
 |add a language|[Write a Plugin](docs/WriteAPlugin.md)|
 |measure transformations|[Measuring Transformations](docs/Measurement.md)|
-|remove constraints that are not needed|[Optimizing Models](docs/Optimizer.md)|
+|make a model smaller after a transformation|[Optimizing Models](docs/Optimizer.md)|
 
 ## Build
 

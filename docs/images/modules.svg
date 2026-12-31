@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 850" width="900" height="850" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif" fill="#000">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 936" width="900" height="936" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif" fill="#000">
 <title id="title">The modules of TraVarT</title>
-<desc id="desc">Plugins read and write the variability artifacts and transform them to and from the pivot model UVL in travart-core. travart-cli and travart-measurement use travart-core. travart-measurement-cli uses both of them.</desc>
+<desc id="desc">Plugins read and write the variability artifacts and transform them to and from the pivot model UVL in travart-core. travart-cli, travart-measurement and travart-optimizer use travart-core. travart-measurement-cli uses travart-cli and travart-measurement. travart-optimizer-cli uses travart-cli and travart-optimizer.</desc>
 <style>.m{font-family:Menlo,Consolas,"DejaVu Sans Mono",monospace}</style>
 <defs>
 <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z"/></marker>
 <marker id="u" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10" fill="none" stroke="#000" stroke-width="1.6"/></marker>
 </defs>
-<rect width="900" height="850" fill="#fff"/>
+<rect width="900" height="936" fill="#fff"/>
 <rect x="64" y="16" width="146" height="140" fill="#fff" stroke="#000" stroke-width="1.2"/>
 <rect x="57" y="23" width="146" height="140" fill="#fff" stroke="#000" stroke-width="1.2"/>
 <rect x="50" y="30" width="146" height="140" fill="#fff" stroke="#000" stroke-width="1.2"/>
@@ -113,8 +113,8 @@
 <path d="M794,212V171" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
 <path d="M748,264V322" fill="none" stroke="#000" stroke-width="2.6"/>
 <path d="M794,322V265" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
-<rect x="30" y="286" width="840" height="410" fill="none" stroke="#000" stroke-width="1.2"/>
-<text transform="translate(58,491) rotate(-90)" font-size="25" font-weight="bold" text-anchor="middle">T<tspan font-size="19">RA</tspan>V<tspan font-size="19">AR</tspan>T</text>
+<rect x="30" y="286" width="840" height="496" fill="none" stroke="#000" stroke-width="1.2"/>
+<text transform="translate(58,534) rotate(-90)" font-size="25" font-weight="bold" text-anchor="middle">T<tspan font-size="19">RA</tspan>V<tspan font-size="19">AR</tspan>T</text>
 <path d="M98.7,322H795.3" fill="none" stroke="#000" stroke-width="2.6"/>
 <rect x="84" y="346" width="770" height="194" fill="#cfe8fc" stroke="#000" stroke-width="1.2"/>
 <path d="M469,322V367" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
@@ -134,43 +134,57 @@
 <text x="362" y="488" font-size="11.5" text-anchor="start" class="m">5. concept of dependencies</text>
 <text x="362" y="506" font-size="11.5" text-anchor="start" class="m">   and constraints</text>
 <rect x="626" y="392" width="214" height="60" fill="#fff" stroke="#000" stroke-width="1.2"/>
-<text x="733" y="416" font-size="15" text-anchor="middle">Optimizer</text>
-<text x="733" y="437" font-size="11" text-anchor="middle">removes unneeded constraints</text>
+<text x="733" y="416" font-size="15" text-anchor="middle">Plugin Manager</text>
+<text x="733" y="437" font-size="11" text-anchor="middle">finds the plugins</text>
 <rect x="626" y="466" width="214" height="60" fill="#fff" stroke="#000" stroke-width="1.2"/>
 <text x="733" y="490" font-size="15" text-anchor="middle">Statistics</text>
 <text x="733" y="511" font-size="11" text-anchor="middle">size of a model</text>
-<rect x="98" y="592" width="214" height="70" fill="#cfe8fc" stroke="#000" stroke-width="1.2"/>
-<text x="205.0" y="623" font-size="15" text-anchor="middle" font-weight="bold">travart-cli</text>
-<text x="205.0" y="644" font-size="12" text-anchor="middle">command line</text>
+<rect x="98" y="592" width="214" height="156" fill="#cfe8fc" stroke="#000" stroke-width="1.2"/>
+<text x="205.0" y="666.0" font-size="15" text-anchor="middle" font-weight="bold">travart-cli</text>
+<text x="205.0" y="686.0" font-size="12" text-anchor="middle">command line</text>
 <rect x="344" y="592" width="250" height="70" fill="#cfe8fc" stroke="#000" stroke-width="1.2"/>
-<text x="469.0" y="623" font-size="15" text-anchor="middle" font-weight="bold">travart-measurement-cli</text>
-<text x="469.0" y="644" font-size="12" text-anchor="middle">command line that also measures</text>
-<rect x="626" y="592" width="214" height="70" fill="#cfe8fc" stroke="#000" stroke-width="1.2"/>
-<text x="733.0" y="623" font-size="15" text-anchor="middle" font-weight="bold">travart-measurement</text>
-<text x="733.0" y="644" font-size="12" text-anchor="middle">measures transformations</text>
+<text x="469.0" y="623.0" font-size="15" text-anchor="middle" font-weight="bold">travart-measurement-cli</text>
+<text x="469.0" y="643.0" font-size="12" text-anchor="middle">command line that also measures</text>
+<rect x="626" y="592" width="190" height="70" fill="#cfe8fc" stroke="#000" stroke-width="1.2"/>
+<text x="721.0" y="623.0" font-size="15" text-anchor="middle" font-weight="bold">travart-measurement</text>
+<text x="721.0" y="643.0" font-size="12" text-anchor="middle">measures transformations</text>
+<rect x="412" y="678" width="182" height="70" fill="#cfe8fc" stroke="#000" stroke-width="1.2"/>
+<text x="503.0" y="709.0" font-size="15" text-anchor="middle" font-weight="bold">travart-optimizer-cli</text>
+<text x="503.0" y="729.0" font-size="12" text-anchor="middle">… that also optimizes</text>
+<rect x="626" y="678" width="190" height="70" fill="#cfe8fc" stroke="#000" stroke-width="1.2"/>
+<text x="721.0" y="709.0" font-size="15" text-anchor="middle" font-weight="bold">travart-optimizer</text>
+<text x="721.0" y="729.0" font-size="12" text-anchor="middle">makes UVL models smaller</text>
 <path d="M205,592V541" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
-<path d="M733,592V541" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<path d="M721,592V541" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
 <path d="M344,627H313" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
 <path d="M594,627H625" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
-<rect x="98" y="740" width="214" height="56" fill="#fff" stroke="#000" stroke-width="1.2"/>
-<text x="205.0" y="763" font-size="14" text-anchor="middle">Transform Files</text>
-<text x="205.0" y="783" font-size="11" text-anchor="middle" class="m">travart transform</text>
-<rect x="344" y="740" width="250" height="56" fill="#fff" stroke="#000" stroke-width="1.2"/>
-<text x="469.0" y="763" font-size="14" text-anchor="middle">Measure Many Models</text>
-<text x="469.0" y="783" font-size="11" text-anchor="middle" class="m">travart measure</text>
-<rect x="626" y="740" width="214" height="56" fill="#fff" stroke="#000" stroke-width="1.2"/>
-<text x="733.0" y="763" font-size="14" text-anchor="middle">Your Java Program</text>
-<text x="733.0" y="783" font-size="11" text-anchor="middle">with the plugins it needs</text>
-<path d="M205,740V663" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
-<path d="M469,740V663" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
-<path d="M733,740V663" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
-<path d="M840,768H847V541" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
-<rect x="98" y="817" width="18" height="13" fill="#cfe8fc" stroke="#000"/>
-<text x="124" y="828" font-size="12" text-anchor="start">module in this repository</text>
-<rect x="290" y="817" width="18" height="13" fill="#eeeeee" stroke="#000"/>
-<text x="316" y="828" font-size="12" text-anchor="start">in its own repository</text>
-<path d="M462,824H498" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
-<text x="506" y="828" font-size="12" text-anchor="start">flow of the models</text>
-<path d="M654,824H690" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
-<text x="698" y="828" font-size="12" text-anchor="start">uses</text>
+<path d="M412,713H313" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<path d="M594,713H625" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<path d="M816,696H828V541" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<rect x="98" y="826" width="214" height="56" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="205.0" y="850.0" font-size="14" text-anchor="middle">Transform Files</text>
+<text x="205.0" y="870.0" font-size="11" text-anchor="middle" class="m">travart transform</text>
+<rect x="344" y="826" width="118" height="56" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="403.0" y="850.0" font-size="14" text-anchor="middle">Measure</text>
+<text x="403.0" y="870.0" font-size="11" text-anchor="middle" class="m">travart measure</text>
+<rect x="476" y="826" width="118" height="56" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="535.0" y="850.0" font-size="14" text-anchor="middle">Optimize</text>
+<text x="535.0" y="870.0" font-size="11" text-anchor="middle" class="m">travart optimize</text>
+<rect x="626" y="826" width="214" height="56" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<text x="733.0" y="850.0" font-size="14" text-anchor="middle">Your Java Program</text>
+<text x="733.0" y="870.0" font-size="11" text-anchor="middle">with the plugins it needs</text>
+<path d="M205,826V749" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<path d="M378,826V663" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<path d="M535,826V749" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<path d="M721,826V749" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<path d="M840,854H846V541" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<path d="M846,640H817" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<rect x="98" y="903" width="18" height="13" fill="#cfe8fc" stroke="#000"/>
+<text x="124" y="914" font-size="12" text-anchor="start">module in this repository</text>
+<rect x="290" y="903" width="18" height="13" fill="#eeeeee" stroke="#000"/>
+<text x="316" y="914" font-size="12" text-anchor="start">in its own repository</text>
+<path d="M462,910H498" fill="none" stroke="#000" stroke-width="2.6" marker-end="url(#h)"/>
+<text x="506" y="914" font-size="12" text-anchor="start">flow of the models</text>
+<path d="M654,910H690" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#u)"/>
+<text x="698" y="914" font-size="12" text-anchor="start">uses</text>
 </svg>

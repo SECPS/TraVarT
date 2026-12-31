@@ -19,8 +19,6 @@ import org.logicng.io.parsers.PropositionalParser;
 import at.jku.cps.travart.core.factory.impl.CoreModelFactory;
 import at.jku.cps.travart.core.io.UVLDeserializer;
 import at.jku.cps.travart.core.io.UVLSerializer;
-import at.jku.cps.travart.core.optimize.DefaultCoreModelOptimizer;
-import at.jku.cps.travart.core.common.IModelOptimizer.STRATEGY;
 import de.vill.model.FeatureModel;
 import de.vill.model.constraint.Constraint;
 
@@ -109,24 +107,5 @@ class ConstraintPartsTest {
 
 		final Formula exactlyOne = factory.exo(factory.variable("A"), factory.variable("B"));
 		assertEquals("A + B == 1", TraVarTUtils.buildConstraintFromFormula(exactlyOne).toString());
-	}
-
-	@Test
-	void optimizerKeepsAlternatives() throws Exception {
-		final FeatureModel model = new UVLDeserializer().deserialize("""
-				features
-				    Root
-				        mandatory
-				            A
-				        optional
-				            B
-				            C
-				constraints
-				    A => B | C
-				""", UVLSerializer.UVL_FORMAT);
-		DefaultCoreModelOptimizer.getInstance().optimize(model, STRATEGY.CONSTRAINT);
-		assertEquals(List.of(), model.getOwnConstraints());
-		assertTrue(TraVarTUtils.isInGroup(TraVarTUtils.getFeature(model, "C"),
-				de.vill.model.Group.GroupType.OR));
 	}
 }
