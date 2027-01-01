@@ -335,10 +335,11 @@ public class TransformCommand implements Callable<Integer> {
                 counter += result;
             }
         }
-        if (!strict)
+        if (!strict) {
             LOGGER.info("Unstrict mode: " + (counter + files.size()) + " from "
                     + files.size()
                     + " files could be successfully transformed.");
+        }
         return 0;
     }
 

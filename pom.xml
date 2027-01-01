@@ -104,6 +104,7 @@
 				</dependencies>
 				<configuration>
 					<configLocation>${root}/checkstyle.xml</configLocation>
+					<violationSeverity>warning</violationSeverity>
 				</configuration>
 				<executions>
 					<execution>

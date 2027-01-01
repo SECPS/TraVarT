@@ -25,6 +25,7 @@ import picocli.CommandLine.HelpCommand;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.ScopeType;
 
+/** The main command. All other commands belong to it. */
 @Command(
         name = "travart",
         subcommands = {TransformCommand.class, PluginCommand.class, HelpCommand.class},

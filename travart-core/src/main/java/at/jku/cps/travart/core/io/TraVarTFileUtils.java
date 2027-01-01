@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/** Finds the files that have to be transformed. */
 public final class TraVarTFileUtils {
 
     private TraVarTFileUtils() {}
@@ -31,6 +32,7 @@ public final class TraVarTFileUtils {
         return getPathSetForLevel(path, extension, 1);
     }
 
+    /** Returns all files with an extension, sorted by their path. The level says how deep the folders are searched. */
     public static Set<Path> getPathSetForLevel(final Path path, final String extension, final int level)
             throws IOException {
         try (Stream<Path> stream = Files.walk(path, level)) {

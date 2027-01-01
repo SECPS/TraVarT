@@ -24,6 +24,7 @@ import java.util.Collection;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.Logger;
 
+/** Counts the features and the constraints of a UVL model. */
 public final class FeatureModelStatistics implements IStatistics<FeatureModel> {
 
     @Override

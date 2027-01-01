@@ -22,6 +22,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import picocli.CommandLine.Command;
 
+/** The command that lists the installed plugins. */
 @Command(name = "plugin", version = "0.0.1", description = "Lists the available plugins for the TraVarT command.")
 public class PluginCommand implements Callable<Integer> {
 

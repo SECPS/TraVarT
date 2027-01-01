@@ -29,6 +29,7 @@ import de.vill.model.constraint.OrConstraint;
 import de.vill.model.constraint.ParenthesisConstraint;
 import java.util.Objects;
 
+/** Creates UVL models, and their features and constraints. */
 public final class CoreModelFactory implements ICoreModelFactory {
 
     public static final String ID = "at.jku.cps.travart.core.factory.impl.CoreModelFactory";
@@ -37,6 +38,7 @@ public final class CoreModelFactory implements ICoreModelFactory {
 
     private CoreModelFactory() {}
 
+    /** Returns the only object of this class. */
     public static CoreModelFactory getInstance() {
         if (factory == null) {
             factory = new CoreModelFactory();

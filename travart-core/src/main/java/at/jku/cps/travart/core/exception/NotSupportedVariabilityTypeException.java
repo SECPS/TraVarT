@@ -16,6 +16,7 @@
  *******************************************************************************/
 package at.jku.cps.travart.core.exception;
 
+/** Is thrown when a model contains something that cannot be read, transformed or written. */
 @SuppressWarnings("serial")
 public class NotSupportedVariabilityTypeException extends Exception {
 

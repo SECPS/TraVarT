@@ -1,5 +1,6 @@
 package at.jku.cps.travart.core.cli;
 
+/** The result of a transformation: successful, failed or timed out, and in which step. */
 public enum TransformationResult {
     FAILED_SERIALIZATION,
     TIMEOUT_SERIALIZATION,

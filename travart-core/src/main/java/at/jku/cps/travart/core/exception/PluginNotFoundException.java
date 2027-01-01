@@ -15,6 +15,7 @@
  *******************************************************************************/
 package at.jku.cps.travart.core.exception;
 
+/** Says that there is no plugin for a language. */
 @SuppressWarnings("serial")
 public class PluginNotFoundException extends Exception {
 

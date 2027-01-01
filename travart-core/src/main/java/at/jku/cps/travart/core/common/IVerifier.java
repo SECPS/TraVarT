@@ -15,6 +15,7 @@
  *******************************************************************************/
 package at.jku.cps.travart.core.common;
 
+/** Checks models of one language. */
 public interface IVerifier<T> {
 
     boolean isSyntacticallyCorrect(T varModel);

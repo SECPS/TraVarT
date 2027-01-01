@@ -17,21 +17,24 @@ package at.jku.cps.travart.core.exception;
 
 import org.logicng.formulas.Formula;
 
+/** Describes why two models do not have the same configuration space. */
 public class VerificationException extends Exception {
-    /**
-     *
-     */
+
     private static final long serialVersionUID = 1L;
-    /**
-     * Creates a VerificationException with the given message.
-     *
-     * @param message a string.
-     */
+
     private final transient Formula fm1;
 
     private final transient Formula fm2;
     private final transient String unsatCore;
 
+    /**
+     * Creates a VerificationException with the given message.
+     *
+     * @param message   a string.
+     * @param fm1       the formula of the first model.
+     * @param fm2       the formula of the second model.
+     * @param unsatCore the constraints that contradict each other.
+     */
     public VerificationException(final String message, Formula fm1, Formula fm2, String unsatCore) {
         super(message);
         this.unsatCore = unsatCore;

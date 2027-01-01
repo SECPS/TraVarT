@@ -50,7 +50,7 @@ public interface IConfigurable {
      * Unconfiguring a configured object should remove the configuration-specific
      * values from the respective fields, usually by setting this fields to `null`.
      *
-     * @param selected Toggle "configuredless" of this object
+     * @param configured Toggle "configuredless" of this object
      */
     void setConfigured(boolean configured);
 

@@ -1,0 +1,5 @@
+# Commits that git blame skips, because they only change the format. GitHub uses this file automatically.
+# For git on your computer: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Format the Java code with spotless
+d0b7860ee574b1eee5438d60649950fbf5f1c43e

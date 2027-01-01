@@ -15,6 +15,7 @@
  *******************************************************************************/
 package at.jku.cps.travart.core.transformation;
 
+/** The names that the transformations use for models, features and attributes. */
 public final class DefaultModelTransformationProperties {
 
     /**

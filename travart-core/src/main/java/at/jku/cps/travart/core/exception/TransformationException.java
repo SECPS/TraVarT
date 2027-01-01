@@ -15,6 +15,7 @@
  *******************************************************************************/
 package at.jku.cps.travart.core.exception;
 
+/** Is thrown when a transformation fails. */
 @SuppressWarnings("serial")
 public class TransformationException extends Exception {
 

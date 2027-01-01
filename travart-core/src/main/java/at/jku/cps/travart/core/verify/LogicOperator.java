@@ -15,6 +15,7 @@
  *******************************************************************************/
 package at.jku.cps.travart.core.verify;
 
+/** The logical operators, as they are written in UVL and in LogicNG. */
 public enum LogicOperator {
     AND("&", "&"),
     OR("|", "|"),

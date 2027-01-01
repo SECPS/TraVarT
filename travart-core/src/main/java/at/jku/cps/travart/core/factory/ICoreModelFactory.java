@@ -27,6 +27,7 @@ import de.vill.model.constraint.NotConstraint;
 import de.vill.model.constraint.OrConstraint;
 import de.vill.model.constraint.ParenthesisConstraint;
 
+/** Creates the features and the constraints of UVL models. */
 public interface ICoreModelFactory extends IFactory<FeatureModel> {
 
     Feature createFeature(String id);

@@ -38,6 +38,7 @@ import org.logicng.io.parsers.ParserException;
 import org.logicng.io.parsers.PropositionalParser;
 import org.logicng.solvers.MaxSATSolver;
 
+/** Compares the configuration spaces of UVL models. */
 public final class UVLVerifier {
     private static final Logger logger = Logger.getLogger(UVLVerifier.class.getName());
 
@@ -157,7 +158,7 @@ public final class UVLVerifier {
      *           identical for all formulas that need to be compared with the result
      *           of this method)
      * @param fm the uvl model from which to generate the formula
-     * @return
+     * @return the formula
      */
     public static Formula getFormulaFromUVLTree(FormulaFactory ff, FeatureModel fm) {
         return ff.and(fm.getFeatureMap().values().stream()

@@ -70,6 +70,7 @@ import org.logicng.formulas.Not;
 import org.logicng.formulas.Or;
 import org.logicng.formulas.PBConstraint;
 
+/** Helper methods to read and change UVL models. */
 public final class TraVarTUtils {
     private static final FormulaFactory formulaFactory = new FormulaFactory();
 
@@ -236,6 +237,7 @@ public final class TraVarTUtils {
         getOwnConstraints(fm).add(Objects.requireNonNull(constraint));
     }
 
+    /** Adds all constraints to the constraints of the feature model itself. */
     public static void addOwnConstraints(final FeatureModel fm, final Collection<Constraint> constraints) {
         for (final Constraint c : constraints) {
             getOwnConstraints(fm).add(Objects.requireNonNull(c));
@@ -362,6 +364,7 @@ public final class TraVarTUtils {
         getFeatureConstraints(fm).add(Objects.requireNonNull(constraint));
     }
 
+    /** Adds all constraints to the constraints of the features. */
     public static void addFeatureConstraints(final FeatureModel fm, final Collection<Constraint> constraints) {
         for (final Constraint c : constraints) {
             getFeatureConstraints(fm).add(Objects.requireNonNull(c));
@@ -423,6 +426,7 @@ public final class TraVarTUtils {
         getGlobalConstraints(fm).add(Objects.requireNonNull(constraint));
     }
 
+    /** Adds all constraints to the global constraints. */
     public static void addGlobalConstraints(final FeatureModel fm, final Collection<Constraint> constraints) {
         for (final Constraint c : constraints) {
             getGlobalConstraints(fm).add(Objects.requireNonNull(c));
@@ -861,7 +865,7 @@ public final class TraVarTUtils {
      *
      * @param feature
      *            the feature to add/remove the Hidden-attribute from.
-     * @param isAbstract
+     * @param isHidden
      *            specifies if the Hidden-attribute is added or removed.
      */
     public static void setHidden(final Feature feature, final boolean isHidden) {
@@ -924,8 +928,8 @@ public final class TraVarTUtils {
      *            the feature to add the attribute to.
      * @param key
      *            the key of the attribute.
-     * @param value
-     *            the value of the attribute
+     * @param values
+     *            the values of the attribute
      */
     public static <T> void addAttribute(final Feature feature, final String key, final Collection<T> values) {
         Objects.requireNonNull(feature).getAttributes().put(key, new Attribute<>(key, values, feature));
@@ -1604,13 +1608,12 @@ public final class TraVarTUtils {
      * returned. If the feature does not specify a group of the given type, the
      * method returns {@code null}.
      *
-     * @see{{@link #hasGroup(Feature, GroupType)}}.
-     *
      * @param feature
      *            the feature to return the group of type grouptype from.
      * @param groupType
      *            the groupType to search for in the feature.
      * @return a group of type groupType of the given feature, or {@code null}
+     * @see #hasGroup(Feature, GroupType)
      */
     public static Group getGroup(final Feature feature, final GroupType groupType, final int index) {
         final List<Group> groups = getGroups(feature, groupType);
@@ -1620,7 +1623,7 @@ public final class TraVarTUtils {
         return null;
     }
 
-    // Allow index-less getting of groups, especially right after using addGroup
+    /** Returns the last group of a type, e.g., right after <code>addGroup</code>, or null if there is none. */
     public static Group getLastGroup(final Feature feature, final GroupType groupType) {
         final List<Group> groups = feature.getChildren().stream()
                 .filter(g -> groupType.equals(g.GROUPTYPE))
@@ -1635,14 +1638,13 @@ public final class TraVarTUtils {
      * Return all groups of type groupType from the given feature. The list ist
      * empty, if the feature does not specify a group of the given groupType.
      *
-     * @see{{@link #hasGroup(Feature, GroupType)}}.
-     *
      * @param feature
      *            the feature to return the groups of type grouptype from.
      * @param groupType
      *            the groupType to search for in the feature.
      * @return a list of all group of type groupType of the given feature. The
      *         list may be empty, if the group does not specify such a group.
+     * @see #hasGroup(Feature, GroupType)
      */
     public static List<Group> getGroups(final Feature feature, final GroupType groupType) {
         return feature.getChildren().stream()
