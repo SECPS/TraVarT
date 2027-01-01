@@ -16,28 +16,30 @@
 package at.jku.cps.travart.core.verify;
 
 public enum LogicOperator {
-	AND("&", "&"), OR("|", "|"), EQUALS("<=>", "<=>"), IMPLIES("=>", "=>"), NOT("!", "~");
+    AND("&", "&"),
+    OR("|", "|"),
+    EQUALS("<=>", "<=>"),
+    IMPLIES("=>", "=>"),
+    NOT("!", "~");
 
-	private String uvl;
-	private String ng;
+    private String uvl;
+    private String ng;
 
-	LogicOperator(String uvl, String ng) {
-		this.uvl = uvl;
-		this.ng = ng;
-	}
+    LogicOperator(String uvl, String ng) {
+        this.uvl = uvl;
+        this.ng = ng;
+    }
 
-	public String uvl() {
-		return uvl;
+    public String uvl() {
+        return uvl;
+    }
 
-	}
+    public String ng() {
+        return ng;
+    }
 
-	public String ng() {
-		return ng;
-	}
-
-	@Override
-	public String toString() {
-		return this.uvl;
-	}
-
+    @Override
+    public String toString() {
+        return this.uvl;
+    }
 }

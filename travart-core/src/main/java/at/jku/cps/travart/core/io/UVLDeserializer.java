@@ -15,14 +15,13 @@
  *******************************************************************************/
 package at.jku.cps.travart.core.io;
 
-import java.util.List;
-
 import at.jku.cps.travart.core.common.Format;
 import at.jku.cps.travart.core.common.IDeserializer;
 import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
 import de.vill.exception.ParseError;
 import de.vill.main.UVLModelFactory;
 import de.vill.model.FeatureModel;
+import java.util.List;
 
 /**
  * Reads a Universal Variability Language (UVL) model from the file system. UVL
@@ -36,18 +35,18 @@ import de.vill.model.FeatureModel;
  * @see <a href="https://modevar.github.io/">MODEVAR initiative</a>
  */
 public class UVLDeserializer implements IDeserializer<FeatureModel> {
-	@Override
-	public FeatureModel deserialize(String serial, Format format) throws NotSupportedVariabilityTypeException {
-		final UVLModelFactory uvlModelFactory = new UVLModelFactory();
-		try {
-			return uvlModelFactory.parse(serial);
-		} catch (final ParseError error) {
-			throw new NotSupportedVariabilityTypeException("Error in reading UVL Model file");
-		}
-	}
+    @Override
+    public FeatureModel deserialize(String serial, Format format) throws NotSupportedVariabilityTypeException {
+        final UVLModelFactory uvlModelFactory = new UVLModelFactory();
+        try {
+            return uvlModelFactory.parse(serial);
+        } catch (final ParseError error) {
+            throw new NotSupportedVariabilityTypeException("Error in reading UVL Model file");
+        }
+    }
 
-	@Override
-	public Iterable<Format> supportedFormats() {
-		return List.of(UVLSerializer.UVL_FORMAT);
-	}
+    @Override
+    public Iterable<Format> supportedFormats() {
+        return List.of(UVLSerializer.UVL_FORMAT);
+    }
 }

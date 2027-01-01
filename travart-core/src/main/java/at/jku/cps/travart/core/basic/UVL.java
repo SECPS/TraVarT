@@ -52,7 +52,7 @@ public class UVL implements ILanguage<FeatureModel> {
     }
 
     @Override
-    public String getAbbreviation(){
+    public String getAbbreviation() {
         return "UVL";
     }
 

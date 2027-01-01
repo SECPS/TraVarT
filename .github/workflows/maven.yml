@@ -29,6 +29,8 @@ jobs:
         java-version: '25'
         distribution: 'temurin'
         cache: maven
+    - name: Check format, names and Javadoc
+      run: mvn -B spotless:check checkstyle:check
     - name: Build and verify with Maven
       run: mvn -B verify
 

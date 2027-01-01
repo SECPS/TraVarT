@@ -30,60 +30,60 @@ import at.jku.cps.travart.core.basic.DefaultPrettyPrinter;
  * @author Jakob Gretenkort
  */
 public interface ILanguage<T> {
-	/**
-	 * Returns the deserializer of the language to deserializer the variability
-	 * model.
-	 *
-	 * @return the deserializer of the language to deserializer the variability
-	 * 	       model.
-	 */
-	IDeserializer<T> getDeserializer();
+    /**
+     * Returns the deserializer of the language to deserializer the variability
+     * model.
+     *
+     * @return the deserializer of the language to deserializer the variability
+     * 	       model.
+     */
+    IDeserializer<T> getDeserializer();
 
-	/**
-	 * Returns the statistics of the language to get the statistics the variability
-	 * model.
-	 *
-	 * @return the statistics of the language to get the statistics the variability
-	 *         model.
-	 */
-	IStatistics<T> getStatistics();
+    /**
+     * Returns the statistics of the language to get the statistics the variability
+     * model.
+     *
+     * @return the statistics of the language to get the statistics the variability
+     *         model.
+     */
+    IStatistics<T> getStatistics();
 
-	/**
-	 * Returns the serializer of the language to serialize the variability model.
-	 *
-	 * @return the serializer of the language to serialize the variability model.
-	 */
-	ISerializer<T> getSerializer();
+    /**
+     * Returns the serializer of the language to serialize the variability model.
+     *
+     * @return the serializer of the language to serialize the variability model.
+     */
+    ISerializer<T> getSerializer();
 
-	/**
-	 * Returns the pretty printer of the language to create human-readable
-	 * representations of the variability model.
-	 *
-	 * @return the pretty printer to create human-readable representations of
-	 * 		   the variability model.
-	 */
-	default IPrettyPrinter<T> getPrinter() {
-		return new DefaultPrettyPrinter<>(this.getSerializer());
-	}
+    /**
+     * Returns the pretty printer of the language to create human-readable
+     * representations of the variability model.
+     *
+     * @return the pretty printer to create human-readable representations of
+     * 		   the variability model.
+     */
+    default IPrettyPrinter<T> getPrinter() {
+        return new DefaultPrettyPrinter<>(this.getSerializer());
+    }
 
-	/**
-	 * Returns the variability model type name.
-	 *
-	 * @return the name of the variability model type.
-	 */
-	String getName();
+    /**
+     * Returns the variability model type name.
+     *
+     * @return the name of the variability model type.
+     */
+    String getName();
 
-	/**
-	 * Returns an abbreviation, typically an acronym of the variability type name.
-	 *
-	 * @return the abbreviated version of the variability type name.
-	 */
-	String getAbbreviation();
+    /**
+     * Returns an abbreviation, typically an acronym of the variability type name.
+     *
+     * @return the abbreviated version of the variability type name.
+     */
+    String getAbbreviation();
 
-	/**
-	 * Returns a iterable of file extensions for which this language is applicable.
-	 *
-	 * @return a unmodifiable list of file extensions.
-	 */
-	Iterable<String> getSupportedFileExtensions();
+    /**
+     * Returns a iterable of file extensions for which this language is applicable.
+     *
+     * @return a unmodifiable list of file extensions.
+     */
+    Iterable<String> getSupportedFileExtensions();
 }

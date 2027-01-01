@@ -69,6 +69,28 @@
 					<skip>true</skip>
 				</configuration>
 			</plugin>
+			<!-- Formats the code: mvn spotless:apply -->
+			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+				<version>3.12.0</version>
+				<configuration>
+					<java>
+						<palantirJavaFormat/>
+						<removeUnusedImports/>
+						<trimTrailingWhitespace/>
+						<endWithNewline/>
+					</java>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<!-- Checks names, Javadoc and a few code rules: mvn checkstyle:check -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-checkstyle-plugin</artifactId>
@@ -109,4 +131,18 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!-- The formatter cannot run with JDK 27 yet, see https://github.com/palantir/palantir-java-format/issues/1785.
+			Remove this profile when a version with a fix is available. -->
+		<profile>
+			<id>jdk27-skip-spotless</id>
+			<activation>
+				<jdk>[27,)</jdk>
+			</activation>
+			<properties>
+				<spotless.check.skip>true</spotless.check.skip>
+			</properties>
+		</profile>
+	</profiles>
 </project>

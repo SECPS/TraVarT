@@ -29,24 +29,24 @@ import org.pf4j.ExtensionPoint;
  * @author Jakob Gretenkort
  */
 public interface IPlugin<T> extends ExtensionPoint, ILanguage<T> {
-	/**
-	 * Returns the transformer of the plugin to transform the variability model.
-	 *
-	 * @return the transformer of the plugin to transform the variability model.
-	 */
-	IModelTransformer<T> getTransformer();
+    /**
+     * Returns the transformer of the plugin to transform the variability model.
+     *
+     * @return the transformer of the plugin to transform the variability model.
+     */
+    IModelTransformer<T> getTransformer();
 
-	/**
-	 * Returns the version of the plugin.
-	 *
-	 * @return the version of the plugin.
-	 */
-	String getVersion();
+    /**
+     * Returns the version of the plugin.
+     *
+     * @return the version of the plugin.
+     */
+    String getVersion();
 
-	/**
-	 * Returns a unique ID of the plugin, such that it can be identified.
-	 *
-	 * @return the unique ID of the plugin.
-	 */
-	String getId();
+    /**
+     * Returns a unique ID of the plugin, such that it can be identified.
+     *
+     * @return the unique ID of the plugin.
+     */
+    String getId();
 }

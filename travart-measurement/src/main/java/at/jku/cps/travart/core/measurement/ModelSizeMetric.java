@@ -10,37 +10,37 @@ import java.util.List;
  */
 public class ModelSizeMetric implements IMetric {
 
-	private Integer initialSize;
-	private Integer added;
-	private Integer finalSize;
-	private boolean started;
+    private Integer initialSize;
+    private Integer added;
+    private Integer finalSize;
+    private boolean started;
 
-	@Override
-	public String getId() {
-		return "modelSize";
-	}
+    @Override
+    public String getId() {
+        return "modelSize";
+    }
 
-	@Override
-	public void elementAdded(String name) {
-		added = added == null ? 1 : added + 1;
-	}
+    @Override
+    public void elementAdded(String name) {
+        added = added == null ? 1 : added + 1;
+    }
 
-	@Override
-	public void transformed(Integer sourceSize, Integer targetSize, long nanoseconds) {
-		if (!started) {
-			started = true;
-			initialSize = sourceSize;
-		}
-		finalSize = targetSize;
-	}
+    @Override
+    public void transformed(Integer sourceSize, Integer targetSize, long nanoseconds) {
+        if (!started) {
+            started = true;
+            initialSize = sourceSize;
+        }
+        finalSize = targetSize;
+    }
 
-	@Override
-	public List<Integer> getResults() {
-		return Arrays.asList(initialSize, added, finalSize);
-	}
+    @Override
+    public List<Integer> getResults() {
+        return Arrays.asList(initialSize, added, finalSize);
+    }
 
-	@Override
-	public List<String> getResultsHeader() {
-		return List.of("initialSize", "expectedDiff", "finalSize");
-	}
+    @Override
+    public List<String> getResultsHeader() {
+        return List.of("initialSize", "expectedDiff", "finalSize");
+    }
 }

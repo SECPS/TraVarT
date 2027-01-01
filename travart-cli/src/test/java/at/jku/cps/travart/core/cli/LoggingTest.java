@@ -12,24 +12,24 @@ import org.junit.jupiter.api.Test;
 /** What the command line shows with and without the option <code>-v</code>. */
 class LoggingTest {
 
-	@BeforeEach
-	@AfterEach
-	void readConfigurationAgain() {
-		Configurator.reconfigure();
-	}
+    @BeforeEach
+    @AfterEach
+    void readConfigurationAgain() {
+        Configurator.reconfigure();
+    }
 
-	private Level levelAfter(String... arguments) {
-		assertEquals(0, TraVarTCommand.createCommandLine().execute(arguments));
-		return LogManager.getRootLogger().getLevel();
-	}
+    private Level levelAfter(String... arguments) {
+        assertEquals(0, TraVarTCommand.createCommandLine().execute(arguments));
+        return LogManager.getRootLogger().getLevel();
+    }
 
-	@Test
-	void warningsAreAlwaysShown() {
-		assertEquals(Level.WARN, levelAfter("plugin"));
-	}
+    @Test
+    void warningsAreAlwaysShown() {
+        assertEquals(Level.WARN, levelAfter("plugin"));
+    }
 
-	@Test
-	void verboseShowsEverything() {
-		assertEquals(Level.DEBUG, levelAfter("plugin", "-v"));
-	}
+    @Test
+    void verboseShowsEverything() {
+        assertEquals(Level.DEBUG, levelAfter("plugin", "-v"));
+    }
 }

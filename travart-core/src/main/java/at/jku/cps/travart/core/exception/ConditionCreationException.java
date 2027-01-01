@@ -24,22 +24,21 @@ package at.jku.cps.travart.core.exception;
 @SuppressWarnings("serial")
 public class ConditionCreationException extends Exception {
 
-	/**
-	 * Creates a ConditionCreationException with the given message.
-	 *
-	 * @param message a string.
-	 */
-	public ConditionCreationException(final String message) {
-		super(message);
-	}
+    /**
+     * Creates a ConditionCreationException with the given message.
+     *
+     * @param message a string.
+     */
+    public ConditionCreationException(final String message) {
+        super(message);
+    }
 
-	/**
-	 * Creates a ConditionCreationException with the given sub exception.
-	 *
-	 * @param e an exception.
-	 */
-	public ConditionCreationException(final Exception e) {
-		super(e);
-	}
-
+    /**
+     * Creates a ConditionCreationException with the given sub exception.
+     *
+     * @param e an exception.
+     */
+    public ConditionCreationException(final Exception e) {
+        super(e);
+    }
 }

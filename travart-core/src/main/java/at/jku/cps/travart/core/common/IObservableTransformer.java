@@ -6,10 +6,10 @@ package at.jku.cps.travart.core.common;
  */
 public interface IObservableTransformer {
 
-	/**
-	 * Sets who is told about the next transformations.
-	 *
-	 * @param observer the observer, or null for none
-	 */
-	void setObserver(ITransformationObserver observer);
+    /**
+     * Sets who is told about the next transformations.
+     *
+     * @param observer the observer, or null for none
+     */
+    void setObserver(ITransformationObserver observer);
 }

@@ -10,33 +10,33 @@ import java.util.List;
  */
 public class TransformationComplexityMetric implements IMetric {
 
-	private int hits;
-	private boolean reported;
+    private int hits;
+    private boolean reported;
 
-	@Override
-	public String getId() {
-		return "complexity";
-	}
+    @Override
+    public String getId() {
+        return "complexity";
+    }
 
-	@Override
-	public void elementAdded(String name) {
-		reported = true;
-	}
+    @Override
+    public void elementAdded(String name) {
+        reported = true;
+    }
 
-	@Override
-	public void elementSplit(String name) {
-		reported = true;
-		hits++;
-	}
+    @Override
+    public void elementSplit(String name) {
+        reported = true;
+        hits++;
+    }
 
-	@Override
-	public void constraintAdded(String name) {
-		reported = true;
-		hits++;
-	}
+    @Override
+    public void constraintAdded(String name) {
+        reported = true;
+        hits++;
+    }
 
-	@Override
-	public List<Integer> getResults() {
-		return Collections.singletonList(reported ? hits : null);
-	}
+    @Override
+    public List<Integer> getResults() {
+        return Collections.singletonList(reported ? hits : null);
+    }
 }

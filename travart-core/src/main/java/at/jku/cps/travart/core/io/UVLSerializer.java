@@ -32,16 +32,15 @@ import de.vill.model.FeatureModel;
  * @see <a href="https://modevar.github.io/">MODEVAR initiative</a>
  */
 public class UVLSerializer implements ISerializer<FeatureModel> {
-	public static final Format UVL_FORMAT = new Format("UVL", ".uvl", true, true);
+    public static final Format UVL_FORMAT = new Format("UVL", ".uvl", true, true);
 
-	@Override
-	public String serialize(FeatureModel uvlModel) throws NotSupportedVariabilityTypeException {
-		return uvlModel.toString();
-	}
+    @Override
+    public String serialize(FeatureModel uvlModel) throws NotSupportedVariabilityTypeException {
+        return uvlModel.toString();
+    }
 
-	@Override
-	public Format getFormat() {
-		return UVL_FORMAT;
-	}
-
+    @Override
+    public Format getFormat() {
+        return UVL_FORMAT;
+    }
 }

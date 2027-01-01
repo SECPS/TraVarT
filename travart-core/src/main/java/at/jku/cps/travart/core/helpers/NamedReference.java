@@ -16,9 +16,8 @@
  *******************************************************************************/
 package at.jku.cps.travart.core.helpers;
 
-import java.util.Objects;
-
 import de.vill.model.building.VariableReference;
+import java.util.Objects;
 
 /**
  * Refers to a feature or an attribute by its name only. UVL constraints hold a
@@ -31,12 +30,12 @@ import de.vill.model.building.VariableReference;
  */
 public record NamedReference(String identifier) implements VariableReference {
 
-	public NamedReference {
-		Objects.requireNonNull(identifier);
-	}
+    public NamedReference {
+        Objects.requireNonNull(identifier);
+    }
 
-	@Override
-	public String getIdentifier() {
-		return identifier;
-	}
+    @Override
+    public String getIdentifier() {
+        return identifier;
+    }
 }

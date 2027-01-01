@@ -8,5 +8,4 @@ import java.util.concurrent.Callable;
  * annotation {@link picocli.CommandLine.Command} and an entry in
  * <code>META-INF/services</code>.
  */
-public interface ICommandExtension extends Callable<Integer> {
-}
+public interface ICommandExtension extends Callable<Integer> {}

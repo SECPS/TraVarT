@@ -2,14 +2,13 @@ package at.jku.cps.travart.core.io;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.jupiter.api.Test;
-
 import de.vill.model.FeatureModel;
+import org.junit.jupiter.api.Test;
 
 /** Fails if the UVL parser and the UVL model library do not fit together. */
 class UVLRoundTripTest {
 
-	private static final String MODEL = """
+    private static final String MODEL = """
 			features
 			    Car {abstract}
 			        mandatory
@@ -25,16 +24,16 @@ class UVLRoundTripTest {
 			    "Tow bar" => !Electric
 			""";
 
-	@Test
-	void readingWrittenModelGivesSameModel() throws Exception {
-		final UVLDeserializer reader = new UVLDeserializer();
-		final UVLSerializer writer = new UVLSerializer();
-		final FeatureModel model = reader.deserialize(MODEL, UVLSerializer.UVL_FORMAT);
-		assertEquals(6, model.getFeatureMap().size());
-		assertEquals(2, model.getOwnConstraints().size());
+    @Test
+    void readingWrittenModelGivesSameModel() throws Exception {
+        final UVLDeserializer reader = new UVLDeserializer();
+        final UVLSerializer writer = new UVLSerializer();
+        final FeatureModel model = reader.deserialize(MODEL, UVLSerializer.UVL_FORMAT);
+        assertEquals(6, model.getFeatureMap().size());
+        assertEquals(2, model.getOwnConstraints().size());
 
-		final String written = writer.serialize(model);
-		final FeatureModel reread = reader.deserialize(written, UVLSerializer.UVL_FORMAT);
-		assertEquals(written, writer.serialize(reread));
-	}
+        final String written = writer.serialize(model);
+        final FeatureModel reread = reader.deserialize(written, UVLSerializer.UVL_FORMAT);
+        assertEquals(written, writer.serialize(reread));
+    }
 }

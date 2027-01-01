@@ -17,6 +17,5 @@ package at.jku.cps.travart.core.common;
 
 public interface IVerifier<T> {
 
-	boolean isSyntacticallyCorrect(T varModel);
-
+    boolean isSyntacticallyCorrect(T varModel);
 }

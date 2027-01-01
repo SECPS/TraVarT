@@ -15,11 +15,10 @@
  *******************************************************************************/
 package at.jku.cps.travart.core.basic;
 
-import java.util.List;
-
 import at.jku.cps.travart.core.common.IPrettyPrinter;
 import at.jku.cps.travart.core.common.ISerializer;
 import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
+import java.util.List;
 
 /**
  * A pretty printer that supports a text-based representation based on the
@@ -47,23 +46,23 @@ public class DefaultPrettyPrinter<T> implements IPrettyPrinter<T> {
 
     @Override
     public String toText(T model) throws NotSupportedVariabilityTypeException {
-        if(!serializer.getFormat().isText() || !serializer.getFormat().isHumanReadable()) {
+        if (!serializer.getFormat().isText() || !serializer.getFormat().isHumanReadable()) {
             throw new NotSupportedVariabilityTypeException(
-                "The default pretty printer could not be generated from the given serializer. " +
-                "The given serializer does not have a human-readable text-based format!"
-            );
+                    "The default pretty printer could not be generated from the given serializer. "
+                            + "The given serializer does not have a human-readable text-based format!");
         }
         return serializer.serialize(model);
     }
 
     @Override
     public String[][] toTable(T model) throws NotSupportedVariabilityTypeException {
-        throw new NotSupportedVariabilityTypeException("The default pretty printer does not support tabular representation for any model.");
+        throw new NotSupportedVariabilityTypeException(
+                "The default pretty printer does not support tabular representation for any model.");
     }
 
     @Override
     public String toSvg(T model) throws NotSupportedVariabilityTypeException {
-        throw new NotSupportedVariabilityTypeException("The default pretty printer does not support svg representation for any model.");
+        throw new NotSupportedVariabilityTypeException(
+                "The default pretty printer does not support svg representation for any model.");
     }
-
 }

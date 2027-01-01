@@ -90,18 +90,18 @@ public class Format {
             return false;
         } else {
             Format other = (Format) obj;
-            return Objects.equals(this.name, other.name) &&
-                Objects.equals(this.extension, other.extension) &&
-                Objects.equals(this.isText, other.isText) &&
-                Objects.equals(this.isHumanReadable, other.isHumanReadable);
+            return Objects.equals(this.name, other.name)
+                    && Objects.equals(this.extension, other.extension)
+                    && Objects.equals(this.isText, other.isText)
+                    && Objects.equals(this.isHumanReadable, other.isHumanReadable);
         }
     }
 
     @Override
     public String toString() {
-        return "Format [name=" + this.name +
-            "extension=" + this.extension +
-            "isText=" + this.isText +
-            "isHumanReadable=" + this.isHumanReadable + "]";
+        return "Format [name=" + this.name + "extension="
+                + this.extension + "isText="
+                + this.isText + "isHumanReadable="
+                + this.isHumanReadable + "]";
     }
 }

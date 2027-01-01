@@ -15,9 +15,8 @@
  *******************************************************************************/
 package at.jku.cps.travart.core.common;
 
-import java.util.List;
-
 import at.jku.cps.travart.core.exception.NotSupportedVariabilityTypeException;
+import java.util.List;
 
 /**
  * The interface defines a printer to create a human-readable representation of
@@ -81,8 +80,9 @@ public interface IPrettyPrinter<T> {
      * </p>
      * {@code TEXT} human-readable text.
      */
-
     enum REPRESENTATION {
-        SVG, TABLE, TEXT
+        SVG,
+        TABLE,
+        TEXT
     }
 }

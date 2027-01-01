@@ -15,50 +15,52 @@
  *******************************************************************************/
 package at.jku.cps.travart.core.cli;
 
+import at.jku.cps.travart.core.helpers.TraVarTPluginManager;
 import java.util.ServiceLoader;
-
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.core.config.Configurator;
-
-import at.jku.cps.travart.core.helpers.TraVarTPluginManager;
 import picocli.CommandLine; // Re-implement CLI with Commons CLI framework?
 import picocli.CommandLine.Command;
 import picocli.CommandLine.HelpCommand;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.ScopeType;
 
-@Command(name = "travart", subcommands = {TransformCommand.class,
-		PluginCommand.class,
-		HelpCommand.class}, mixinStandardHelpOptions = true, version = "0.0.1", description = "TraVarT main command to transform and validate variability artifacts.")
+@Command(
+        name = "travart",
+        subcommands = {TransformCommand.class, PluginCommand.class, HelpCommand.class},
+        mixinStandardHelpOptions = true,
+        version = "0.0.1",
+        description = "TraVarT main command to transform and validate variability artifacts.")
 public class TraVarTCommand {
 
-	static {
-		TraVarTPluginManager.startPlugins();
-	}
+    static {
+        TraVarTPluginManager.startPlugins();
+    }
 
-	@Option(names = {"-v",
-			"--verbose"}, scope = ScopeType.INHERIT, description = "Enable verbose log information during execution.")
-	public void setVerbose(final boolean[] verbose) {
-		Configurator
-				.setRootLevel(verbose.length > 0 ? Level.DEBUG : Level.INFO);
-	}
+    @Option(
+            names = {"-v", "--verbose"},
+            scope = ScopeType.INHERIT,
+            description = "Enable verbose log information during execution.")
+    public void setVerbose(final boolean[] verbose) {
+        Configurator.setRootLevel(verbose.length > 0 ? Level.DEBUG : Level.INFO);
+    }
 
-	public static void main(final String[] args) {
-		String[] arg = {"-h"};
-		if (args.length != 0) {
-			arg = args;
-		}
-		int exitCode = createCommandLine().execute(arg);
-		// TraVarTPluginManager.stopPlugins();
-		System.exit(exitCode);
-	}
+    public static void main(final String[] args) {
+        String[] arg = {"-h"};
+        if (args.length != 0) {
+            arg = args;
+        }
+        int exitCode = createCommandLine().execute(arg);
+        // TraVarTPluginManager.stopPlugins();
+        System.exit(exitCode);
+    }
 
-	/** Creates the command line with the commands of all modules. */
-	public static CommandLine createCommandLine() {
-		CommandLine commandLine = new CommandLine(new TraVarTCommand());
-		for (ICommandExtension command : ServiceLoader.load(ICommandExtension.class)) {
-			commandLine.addSubcommand(command);
-		}
-		return commandLine;
-	}
+    /** Creates the command line with the commands of all modules. */
+    public static CommandLine createCommandLine() {
+        CommandLine commandLine = new CommandLine(new TraVarTCommand());
+        for (ICommandExtension command : ServiceLoader.load(ICommandExtension.class)) {
+            commandLine.addSubcommand(command);
+        }
+        return commandLine;
+    }
 }
