@@ -346,19 +346,17 @@ class DefaultCoreModelOptimizerTest {
 
     private static List<Set<String>> configurations(final Group group) {
         final int size = group.getFeatures().size();
-        final int lower =
-                switch (group.GROUPTYPE) {
-                    case MANDATORY -> size;
-                    case OR, ALTERNATIVE -> 1;
-                    case GROUP_CARDINALITY -> group.getCardinality().lower;
-                    default -> 0;
-                };
-        final int upper =
-                switch (group.GROUPTYPE) {
-                    case ALTERNATIVE -> 1;
-                    case GROUP_CARDINALITY -> group.getCardinality().upper;
-                    default -> size;
-                };
+        final int lower = switch (group.GROUPTYPE) {
+            case MANDATORY -> size;
+            case OR, ALTERNATIVE -> 1;
+            case GROUP_CARDINALITY -> group.getCardinality().lower;
+            default -> 0;
+        };
+        final int upper = switch (group.GROUPTYPE) {
+            case ALTERNATIVE -> 1;
+            case GROUP_CARDINALITY -> group.getCardinality().upper;
+            default -> size;
+        };
         final List<Set<String>> result = new ArrayList<>();
         for (int selection = 0; selection < 1 << size; selection++) {
             if (Integer.bitCount(selection) < lower || Integer.bitCount(selection) > upper) {
